@@ -68,55 +68,55 @@ window.BOOKS = [
   "title": "Positioned By God For Greatness",
   "category": "Destiny & Purpose",
   "desc": "Your life is not random. You have been positioned by God for a purpose, and that purpose includes greatness.",
-  "cover": "img/covers/positioned-by-god-for-greatness.png"
+  "cover": "img/covers/positioned-by-god-for-greatness.jpg"
  },
  {
   "slug": "when-your-peace-is-under-attack",
   "title": "When Your Peace Is Under Attack",
   "category": "Peace & Spiritual Warfare",
   "desc": "Peace is not merely the absence of trouble. It is the presence of God in the midst of trouble.",
-  "cover": "img/covers/when-your-peace-is-under-attack.png"
+  "cover": "img/covers/when-your-peace-is-under-attack.jpg"
  },
  {
   "slug": "preparation-for-manifestation",
   "title": "Preparation For Manifestation",
   "category": "Purpose & Preparation",
   "desc": "Preparation is not a single act. It is a lifestyle. When prayer, faith, obedience, patience, focus, and discipline come together, manifestation becomes inevitable.",
-  "cover": "img/covers/preparation-for-manifestation.png"
+  "cover": "img/covers/preparation-for-manifestation.jpg"
  },
  {
   "slug": "connecting-to-your-next-miracle",
   "title": "Connecting To Your Next Miracle",
   "category": "Faith & Miracles",
   "desc": "A miracle is the visible expression of God’s power working in human circumstances. Your next miracle may be closer than you imagine.",
-  "cover": "img/covers/connecting-to-your-next-miracle.png"
+  "cover": "img/covers/connecting-to-your-next-miracle.jpg"
  },
  {
   "slug": "restoration-is-possible",
   "title": "Restoration Is Possible",
   "category": "Restoration & Rebuilding",
   "desc": "The God of Scripture specializes in rebuilding what appears broken beyond repair. No ruin is too broken for God.",
-  "cover": "img/covers/restoration-is-possible.png"
+  "cover": "img/covers/restoration-is-possible.jpg"
  },
  {
   "slug": "the-prayer-that-moves-heaven",
   "title": "The Prayer That Moves Heaven",
   "category": "Prayer & Power",
   "desc": "There is a kind of prayer that fills space, and there is a kind that moves heaven. The difference is not the volume of words, but the alignment of the heart.",
-  "cover": "img/covers/the-prayer-that-moves-heaven.png"
+  "cover": "img/covers/the-prayer-that-moves-heaven.jpg"
  },
  {
   "slug": "persevering-faith",
   "title": "Persevering Faith",
   "category": "Faith & Endurance",
   "desc": "There is a kind of faith that begins well, and there is a kind that finishes well and strong. The difference between the two is perseverance.",
-  "cover": "img/covers/persevering-faith.png"
+  "cover": "img/covers/persevering-faith.jpg"
  },
  {
   "slug": "freedom-through-gods-power-and-authority",
   "title": "Freedom Through God's Power and Authority",
   "category": "Freedom & Deliverance",
   "desc": "Freedom is not achieved by human effort alone. It is released, enforced, and sustained by God's power and authority.",
-  "cover": "img/covers/freedom-through-gods-power-and-authority.png"
+  "cover": "img/covers/freedom-through-gods-power-and-authority.jpg"
  }
 ];

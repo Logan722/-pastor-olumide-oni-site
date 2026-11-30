@@ -25,7 +25,7 @@
   function getData(name) {
     if (cache[name]) return cache[name];
     var p = (LIVE
-      ? fetch('/.netlify/functions/' + name + '?_=' + Date.now(), { cache: 'no-cache' })
+      ? fetch('/.netlify/functions/' + name)
           .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       : Promise.reject(new Error('preview')))
       .catch(function () {
@@ -132,23 +132,65 @@
   function fmtTime(ms, tz) {
     return new Intl.DateTimeFormat('en-US', { timeZone: tz, hour: 'numeric', minute: '2-digit' }).format(new Date(ms));
   }
+  function fmtShort(ms, tz) {
+    return new Intl.DateTimeFormat('en-US', { timeZone: tz, weekday: 'short', month: 'short', day: 'numeric' }).format(new Date(ms));
+  }
+  function fmtDay(ms, tz) {
+    return new Intl.DateTimeFormat('en-US', { timeZone: tz, weekday: 'long', month: 'short', day: 'numeric' }).format(new Date(ms));
+  }
+  // Every upcoming live: the weekly Wednesday service plus anything scheduled on the YouTube "Live" tab
+  // (Healing & Deliverance Hour, Open Heaven Encounter and other programmes).
+  var LIVE_LEN = 2 * 3600e3;
+  var streams = [];
+  function liveEvents(now) {
+    var wed = nextLive(now);
+    var ev = [{ start: wed, name: 'Every Wednesday', link: CHANNEL + '/streams', weekly: true }];
+    streams.forEach(function (s) {
+      var st = s.status === 'live' ? Math.min(now, s.startUtc ? Date.parse(s.startUtc) : now) : Date.parse(s.startUtc);
+      if (!st) return;
+      // a stream scheduled in the Wednesday slot replaces the generic Wednesday entry
+      if (Math.abs(st - wed) < 3 * 3600e3) ev = ev.filter(function (e) { return !e.weekly; });
+      ev.push({ start: st, name: s.program || s.title, link: s.link, live: s.status === 'live' });
+    });
+    return ev.filter(function (e) { return e.live || e.start + LIVE_LEN > now; })
+      .sort(function (a, b) { return a.start - b.start; });
+  }
   function initCountdowns() {
-    // Lagos time of the next live service in running text (follows US daylight-saving changes)
+    // Lagos time of the weekly Wednesday service in running text (follows US daylight-saving changes)
     var at0 = nextLive(Date.now());
     document.querySelectorAll('[data-lagos]').forEach(function (el) { el.textContent = fmtTime(at0, 'Africa/Lagos'); });
     var boxes = document.querySelectorAll('[data-countdown]');
     if (!boxes.length) return;
+    getData('youtube-live').then(function (d) {
+      streams = (d && d.items || []).filter(function (s) { return s.status === 'live' || s.startUtc; });
+      tick();
+    }).catch(function () {});
     function tick() {
-      var now = Date.now(), at = nextLive(now), s = Math.max(0, Math.floor((at - now) / 1000));
-      var live = now >= at;
+      var now = Date.now(), list = liveEvents(now), e = list[0], at = e.start;
+      var live = !!e.live || now >= at;
+      var s = Math.max(0, Math.floor((at - now) / 1000));
       var pad = function (n) { return String(n).padStart(2, '0'); };
       var vals = [pad(Math.floor(s / 86400)), pad(Math.floor(s % 86400 / 3600)), pad(Math.floor(s % 3600 / 60)), pad(s % 60)];
+      var then = list[1];
       boxes.forEach(function (box) {
         box.querySelectorAll('[data-u]').forEach(function (el, i) { el.textContent = vals[i]; });
-        box.querySelectorAll('[data-tz]').forEach(function (el) { el.textContent = fmtTime(at, el.dataset.tz); });
+        box.querySelectorAll('[data-tz]').forEach(function (el) {
+          // show the weekday too when the stream falls on a different day there (e.g. 7 PM CT Tuesday is 2 AM Wednesday in Lagos)
+          var wd = partsIn(at, el.dataset.tz).weekday, base = partsIn(at, 'America/Chicago').weekday;
+          el.textContent = fmtTime(at, el.dataset.tz) + (wd !== base ? ' (' + wd + ')' : '');
+        });
+        var nm = box.querySelector('[data-live-name]'); if (nm && nm.textContent !== e.name) nm.textContent = e.name;
+        var wh = box.querySelector('[data-live-when]'); if (wh) wh.textContent = e.weekly ? '' : (live ? 'Streaming now' : fmtDay(at, 'America/Chicago'));
+        if (wh) wh.hidden = !wh.textContent;
         var ln = box.querySelector('.live-now'); if (ln) ln.style.display = live ? 'block' : 'none';
         var ct = box.querySelector('.count'); if (ct) ct.style.display = live ? 'none' : '';
-        var lb = box.querySelector('[data-live-btn]'); if (lb) lb.textContent = live ? 'Watch live now' : 'Remind me on YouTube';
+        var lb = box.querySelector('[data-live-btn]');
+        if (lb) { lb.textContent = live ? 'Watch live now' : 'Remind me on YouTube'; if (lb.getAttribute('href') !== e.link) lb.setAttribute('href', e.link); }
+        var th = box.querySelector('[data-live-then]');
+        if (th) {
+          th.hidden = !then;
+          if (then) th.textContent = 'Then: ' + (then.weekly ? 'Wednesday service' : then.name) + ' \u00b7 ' + fmtShort(then.start, 'America/Chicago') + ', ' + fmtTime(then.start, 'America/Chicago') + ' CT';
+        }
       });
     }
     tick(); setInterval(tick, 1000);

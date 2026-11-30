@@ -85,3 +85,37 @@
   from = "/wa/*"
   to = "/:splat"
   status = 200
+
+# Book covers were converted from heavy PNGs to light JPEGs. Keep any old links working.
+[[redirects]]
+  from = "/img/covers/connecting-to-your-next-miracle.png"
+  to = "/img/covers/connecting-to-your-next-miracle.jpg"
+  status = 301
+[[redirects]]
+  from = "/img/covers/freedom-through-gods-power-and-authority.png"
+  to = "/img/covers/freedom-through-gods-power-and-authority.jpg"
+  status = 301
+[[redirects]]
+  from = "/img/covers/persevering-faith.png"
+  to = "/img/covers/persevering-faith.jpg"
+  status = 301
+[[redirects]]
+  from = "/img/covers/positioned-by-god-for-greatness.png"
+  to = "/img/covers/positioned-by-god-for-greatness.jpg"
+  status = 301
+[[redirects]]
+  from = "/img/covers/preparation-for-manifestation.png"
+  to = "/img/covers/preparation-for-manifestation.jpg"
+  status = 301
+[[redirects]]
+  from = "/img/covers/restoration-is-possible.png"
+  to = "/img/covers/restoration-is-possible.jpg"
+  status = 301
+[[redirects]]
+  from = "/img/covers/the-prayer-that-moves-heaven.png"
+  to = "/img/covers/the-prayer-that-moves-heaven.jpg"
+  status = 301
+[[redirects]]
+  from = "/img/covers/when-your-peace-is-under-attack.png"
+  to = "/img/covers/when-your-peace-is-under-attack.jpg"
+  status = 301

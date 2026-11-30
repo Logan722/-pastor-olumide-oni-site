@@ -15,6 +15,8 @@ exports.handler = async function (event) {
     "Access-Control-Allow-Methods": "GET, OPTIONS",
     "Content-Type": "application/json",
     "Cache-Control": "public, max-age=3600, s-maxage=14400",
+    // Netlify CDN + durable cache: visitors are served the stored copy, so the function runs about once per 240 min instead of on every page view
+    "Netlify-CDN-Cache-Control": "public, durable, s-maxage=14400, stale-while-revalidate=86400",
   };
 
   if (event.httpMethod === "OPTIONS") {
