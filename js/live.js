@@ -155,6 +155,15 @@
     return ev.filter(function (e) { return e.live || e.start + LIVE_LEN > now; })
       .sort(function (a, b) { return a.start - b.start; });
   }
+  // Programme name: keep it on one line by easing the size down a little; if it still doesn't fit, wrap and centre it
+  function fitName(el) {
+    el.style.whiteSpace = 'nowrap'; el.style.textAlign = ''; el.style.fontSize = '40px';
+    for (var px = 40; px > 26 && el.scrollWidth > el.clientWidth; px -= 2) el.style.fontSize = px + 'px';
+    if (el.scrollWidth > el.clientWidth) { el.style.whiteSpace = ''; el.style.fontSize = '40px'; el.style.textAlign = 'center'; }
+  }
+  function refitNames() { document.querySelectorAll('[data-live-name]').forEach(fitName); }
+  window.addEventListener('resize', refitNames);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(refitNames);
   function initCountdowns() {
     // Lagos time of the weekly Wednesday service in running text (follows US daylight-saving changes)
     var at0 = nextLive(Date.now());
@@ -179,10 +188,9 @@
           var wd = partsIn(at, el.dataset.tz).weekday, base = partsIn(at, 'America/Chicago').weekday;
           el.textContent = fmtTime(at, el.dataset.tz) + (wd !== base ? ' (' + wd + ')' : '');
         });
-        var nm = box.querySelector('[data-live-name]'); if (nm && nm.textContent !== e.name) nm.textContent = e.name;
+        var nm = box.querySelector('[data-live-name]'); if (nm && nm.textContent !== e.name) { nm.textContent = e.name; fitName(nm); }
         var wh = box.querySelector('[data-live-when]'); if (wh) wh.textContent = e.weekly ? '' : (live ? 'Streaming now' : fmtDay(at, 'America/Chicago'));
         if (wh) wh.hidden = !wh.textContent;
-        var ln = box.querySelector('.live-now'); if (ln) ln.style.display = live ? 'block' : 'none';
         var ct = box.querySelector('.count'); if (ct) ct.style.display = live ? 'none' : '';
         var lb = box.querySelector('[data-live-btn]');
         if (lb) { lb.textContent = live ? 'Watch live now' : 'Remind me on YouTube'; if (lb.getAttribute('href') !== e.link) lb.setAttribute('href', e.link); }
