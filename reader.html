@@ -705,6 +705,21 @@ img, svg { display: block; max-width: 100%; }
   text-transform: uppercase;
 }
 
+
+/* ── Share menu + end-of-book card ── */
+.share-pop{position:fixed;top:calc(var(--r-topbar-h) + 6px);right:12px;z-index:320;background:var(--r-bg);border:1px solid var(--r-rule-strong);border-radius:14px;box-shadow:0 12px 32px rgba(15,27,61,.18);padding:8px;display:none;min-width:210px}
+.share-pop.open{display:block}
+.share-pop a,.share-pop button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0 12px;border:0;border-radius:10px;background:none;color:var(--r-cream);font:600 14px var(--r-sans);text-decoration:none;cursor:pointer;text-align:left}
+.share-pop a:hover,.share-pop button:hover{background:var(--r-gold-glow)}
+.share-pop .dot{width:10px;height:10px;border-radius:50%;flex:none}
+.end-card{max-width:var(--r-max-width);margin:48px auto 24px;padding:28px 24px;border-radius:18px;background:var(--r-bg-card);border:1px solid var(--r-rule-strong);text-align:center;break-inside:avoid;font-family:var(--r-sans)}
+.end-card h2{font:400 30px/1.1 var(--r-display);letter-spacing:.01em;color:var(--r-cream);margin:6px 0 10px;text-transform:uppercase}
+.end-card p{color:var(--r-ink);font-size:15px;line-height:1.6;margin:0 auto 18px;max-width:440px}
+.end-card .end-eyebrow{font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--r-gold)}
+.end-card .end-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.end-card .end-actions a,.end-card .end-actions button{min-height:44px;padding:0 18px;border-radius:999px;display:inline-flex;align-items:center;font:700 14px var(--r-sans);text-decoration:none;cursor:pointer;border:2px solid var(--r-gold);background:transparent;color:var(--r-gold)}
+.end-card .end-actions .primary{background:var(--r-gold);color:#fff}
+
 /* ── Bookmark toast ── */
 .toast {
   position: fixed;
@@ -833,22 +848,7 @@ body[data-reading-mode="scroll"] .toolbar-group:first-child {
 
 
 </style>
-  <script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "Person",
-  "name": "Pastor Olumide Oni",
-  "url": "https://pastorolumideoni.com/",
-  "image": "https://pastorolumideoni.com/img/pastor-portrait.jpg",
-  "jobTitle": "Senior Pastor",
-  "description": "Prophetic voice for this generation — preaching the unchanging Word with fire, faith, and conviction.",
-  "sameAs": [
-    "https://www.youtube.com/@PastorOlumideOni",
-    "https://www.instagram.com/PastorOlumideOni",
-    "https://www.facebook.com/PastorOlumideOni"
-  ]
-}
-</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","@id":"https://pastorolumideoni.com/#pastor","name":"Pastor Olumide Oni","url":"https://pastorolumideoni.com/about","image":"https://pastorolumideoni.com/img/pastor-portrait.jpg","jobTitle":"Principal Regional Overseer, MFM Mega Region 2 USA","sameAs":["https://www.youtube.com/@PastorOlumideOni","https://www.instagram.com/pastorolumideoni","https://www.facebook.com/PastorOlumideOni"]}</script>
 </head>
 <body data-theme="light">
 
@@ -890,6 +890,11 @@ body[data-reading-mode="scroll"] .toolbar-group:first-child {
     <div class="topbar-chapter" id="topbarChapter"></div>
   </div>
   <div class="topbar-right">
+    <button class="tb-btn" id="shareBtn" title="Share this book" aria-label="Share this book" aria-haspopup="true" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/>
+      </svg>
+    </button>
     <button class="tb-btn" id="bookmarkBtn" title="Bookmark (B)" aria-label="Bookmark this page">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
         <path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/>
@@ -991,6 +996,13 @@ body[data-reading-mode="scroll"] .toolbar-group:first-child {
 </div>
 
 <!-- Toast -->
+<div class="share-pop" id="sharePop" role="menu" aria-label="Share this book">
+  <a role="menuitem" id="shWa" href="#" target="_blank" rel="noopener"><span class="dot" style="background:#25D366"></span>WhatsApp</a>
+  <a role="menuitem" id="shFb" href="#" target="_blank" rel="noopener"><span class="dot" style="background:#1877F2"></span>Facebook</a>
+  <a role="menuitem" id="shX" href="#" target="_blank" rel="noopener"><span class="dot" style="background:#0F1B3D"></span>X (Twitter)</a>
+  <a role="menuitem" id="shTg" href="#" target="_blank" rel="noopener"><span class="dot" style="background:#26A5E4"></span>Telegram</a>
+  <button role="menuitem" type="button" id="shCopy"><span class="dot" style="background:#FFC93C"></span>Copy link</button>
+</div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -1104,6 +1116,17 @@ body[data-reading-mode="scroll"] .toolbar-group:first-child {
       content += metaHtml;
     }
 
+    content += `<section class="end-card" id="endCard">
+      <div class="end-eyebrow">You finished the book</div>
+      <h2>Thank you for reading</h2>
+      <p>If this book blessed you, pass it on to someone who needs it today. Then keep growing with my latest message and the rest of my free books.</p>
+      <div class="end-actions">
+        <button type="button" class="primary" data-share>Share this book</button>
+        <a href="sermons.html">Watch my latest message</a>
+        <a href="books.html">Read another free book</a>
+      </div>
+    </section>`;
+
     readingContent.innerHTML = content;
 
     buildSectionIndex();
@@ -1114,6 +1137,12 @@ body[data-reading-mode="scroll"] .toolbar-group:first-child {
       setupPagination();
       restorePosition();
       setTimeout(() => loader.classList.add('hidden'), 400);
+      // The reading font loads after first layout and adds pages; count them again once it is ready
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => {
+        if (state.readingMode === 'scroll') return;
+        setupPagination();
+        goToPage(Math.min(state.currentPage, state.totalPages - 1));
+      });
     });
   }
 
@@ -1197,7 +1226,11 @@ body[data-reading-mode="scroll"] .toolbar-group:first-child {
 
     // Count pages
     const totalWidth = readingContent.scrollWidth;
-    state.totalPages = Math.max(1, Math.round(totalWidth / (paneWidth + gap)));
+    const step = paneWidth + gap;
+    // Count from the last block too, so the final pages (prayers, book info, end card) are never cut off
+    const last = readingContent.lastElementChild;
+    const byLast = last ? Math.floor((last.offsetLeft + last.offsetWidth / 2) / step) + 1 : 1;
+    state.totalPages = Math.max(1, Math.round(totalWidth / step), byLast);
 
     // Clamp current page
     if (state.currentPage >= state.totalPages) state.currentPage = state.totalPages - 1;
@@ -1543,6 +1576,42 @@ body[data-reading-mode="scroll"] .toolbar-group:first-child {
   });
 
   // ── Start ──
+  // ── Share this book ──
+  const shareBtn = $('shareBtn'), sharePop = $('sharePop');
+  function shareData() {
+    const url = `https://pastorolumideoni.com/reader.html?book=${encodeURIComponent(state.slug || '')}`;
+    const text = `I'm reading "${state.bookTitle || 'this book'}" by Pastor Olumide Oni. It's free to read online:`;
+    return { url, text, title: state.bookTitle || 'Free book by Pastor Olumide Oni' };
+  }
+  function fillShareLinks() {
+    const d = shareData(), u = encodeURIComponent(d.url), t = encodeURIComponent(d.text);
+    $('shWa').href = `https://wa.me/?text=${t}%20${u}`;
+    $('shFb').href = `https://www.facebook.com/sharer/sharer.php?u=${u}`;
+    $('shX').href = `https://twitter.com/intent/tweet?text=${t}&url=${u}`;
+    $('shTg').href = `https://t.me/share/url?url=${u}&text=${t}`;
+  }
+  function closeShare() { sharePop.classList.remove('open'); shareBtn.setAttribute('aria-expanded', 'false'); }
+  async function openShare() {
+    const d = shareData();
+    if (navigator.share && matchMedia('(pointer:coarse)').matches) {
+      try { await navigator.share({ title: d.title, text: d.text, url: d.url }); } catch {}
+      return;
+    }
+    fillShareLinks();
+    sharePop.classList.add('open'); shareBtn.setAttribute('aria-expanded', 'true');
+  }
+  shareBtn.addEventListener('click', e => { e.stopPropagation(); sharePop.classList.contains('open') ? closeShare() : openShare(); });
+  readingContent.addEventListener('click', e => { if (e.target.closest('[data-share]')) { e.stopPropagation(); openShare(); } });
+  sharePop.addEventListener('click', e => { if (e.target.closest('a')) closeShare(); e.stopPropagation(); });
+  $('shCopy').addEventListener('click', async () => {
+    const d = shareData();
+    try { await navigator.clipboard.writeText(`${d.text} ${d.url}`); }
+    catch { const ta = document.createElement('textarea'); ta.value = `${d.text} ${d.url}`; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch {} ta.remove(); }
+    closeShare(); showToast('Link copied. Paste it anywhere to share.');
+  });
+  document.addEventListener('click', closeShare);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeShare(); });
+
   init();
 })();
 </script>
