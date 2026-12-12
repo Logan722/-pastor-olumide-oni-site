@@ -454,6 +454,29 @@ img, svg { display: block; max-width: 100%; }
   line-height: var(--r-line-height);
 }
 
+/* Scripture blocks and point lists inside chapters */
+.reading-content blockquote.verse {
+  margin: 4px 0 24px;
+  padding: 16px 20px;
+  border-left: 3px solid var(--r-gold);
+  background: var(--r-bg-soft);
+  border-radius: 0 6px 6px 0;
+  break-inside: avoid;
+}
+.reading-content blockquote.verse cite {
+  display: block;
+  font-family: var(--r-sans);
+  font-style: normal;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--r-gold);
+  margin-bottom: 8px;
+}
+.reading-content blockquote.verse p { font-style: italic; color: var(--r-cream); margin: 0 0 10px; }
+.reading-content blockquote.verse p:last-child { margin-bottom: 0; }
+.reading-content .chapter-body p.point strong { color: var(--r-gold); font-weight: 600; }
+.reading-content .chapter-body ul.plain-list { margin: 0 0 20px 22px; line-height: var(--r-line-height); }
+
 /* Drop cap */
 .reading-content .dropcap {
   float: left;

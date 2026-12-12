@@ -118,5 +118,12 @@ window.BOOKS = [
   "category": "Freedom & Deliverance",
   "desc": "Freedom is not achieved by human effort alone. It is released, enforced, and sustained by God's power and authority.",
   "cover": "img/covers/freedom-through-gods-power-and-authority.jpg"
+ },
+ {
+  "slug": "moving-to-the-next-level",
+  "title": "Moving To The Next Level",
+  "category": "Progress & Elevation",
+  "desc": "God's movement is always upward. A call to break free from stagnation and rise to the next level with God.",
+  "cover": "img/covers/moving-to-the-next-level.jpg"
  }
 ];
