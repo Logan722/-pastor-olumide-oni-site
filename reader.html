@@ -1162,9 +1162,9 @@ body[data-reading-mode="scroll"] .toolbar-group:first-child {
       setTimeout(() => loader.classList.add('hidden'), 400);
       // The reading font loads after first layout and adds pages; count them again once it is ready
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => {
-        if (state.readingMode === 'scroll') return;
-        setupPagination();
-        goToPage(Math.min(state.currentPage, state.totalPages - 1));
+        const b = currentBlockIndex();
+        if (state.readingMode === 'page') setupPagination();
+        goToBlock(b);
       });
     });
   }
@@ -1280,6 +1280,11 @@ body[data-reading-mode="scroll"] .toolbar-group:first-child {
   function goToSection(idx) {
     if (idx < 0 || idx >= state.sections.length) return;
     const el = state.sections[idx].el;
+    if (state.readingMode === 'scroll') {
+      readingPane.scrollTop += el.getBoundingClientRect().top - readingPane.getBoundingClientRect().top - 12;
+      state.activeIdx = idx; updateNav(); savePosition();
+      return;
+    }
 
     // Find which page this section starts on
     const paneWidth = getContentWidth();
@@ -1358,7 +1363,50 @@ body[data-reading-mode="scroll"] .toolbar-group:first-child {
   // ── Scroll / Page mode toggle ──
   const scrollToggleBtn = document.getElementById('scrollToggle');
 
-  function setReadingMode(mode) {
+  // Reading-position anchors: the first block on screen, so switching modes keeps your place
+  function readingBlocks() {
+    return readingContent.querySelectorAll('.hero, p, h2, h3, blockquote, li, .chapter-header, .section-eyebrow, .end-card');
+  }
+  function currentBlockIndex() {
+    const blocks = readingBlocks();
+    if (state.readingMode === 'scroll') {
+      const top = readingPane.getBoundingClientRect().top;
+      for (let i = 0; i < blocks.length; i++) {
+        const r = blocks[i].getBoundingClientRect();
+        if (r.height && r.bottom > top + 8) return i;
+      }
+    } else {
+      const pageLeft = state.currentPage * (getContentWidth() + getGap());
+      for (let i = 0; i < blocks.length; i++) {
+        if (blocks[i].offsetHeight && blocks[i].offsetLeft >= pageLeft - 2) return i;
+      }
+    }
+    return 0;
+  }
+  function goToBlock(i) {
+    const el = readingBlocks()[i];
+    if (!el) return;
+    if (state.readingMode === 'scroll') {
+      readingPane.scrollTop += el.getBoundingClientRect().top - readingPane.getBoundingClientRect().top - 12;
+      detectActiveSectionScroll();
+    } else {
+      const page = Math.floor(el.offsetLeft / (getContentWidth() + getGap()));
+      goToPage(Math.max(0, Math.min(page, state.totalPages - 1)));
+    }
+  }
+  function detectActiveSectionScroll() {
+    const top = readingPane.getBoundingClientRect().top + readingPane.clientHeight * 0.3;
+    let activeIdx = 0;
+    for (let i = 0; i < state.sections.length; i++) {
+      if (state.sections[i].el.getBoundingClientRect().top <= top) activeIdx = i;
+    }
+    state.activeIdx = activeIdx;
+    updateNav();
+  }
+
+  function setReadingMode(mode, quiet) {
+    const anchor = currentBlockIndex();
+    readingContent.classList.add('no-transition');
     state.readingMode = mode;
     document.body.setAttribute('data-reading-mode', mode);
     if (mode === 'scroll') {
@@ -1367,14 +1415,27 @@ body[data-reading-mode="scroll"] .toolbar-group:first-child {
       readingContent.style.columnGap = '';
       readingContent.style.transform = '';
       readingContent.style.height = '';
-      showToast('Scroll mode');
+      if (!quiet) showToast('Scroll mode');
     } else {
       scrollToggleBtn.classList.remove('scroll-active');
-      if (state.readingMode === 'page') { setupPagination(); goToPage(state.currentPage); }
-      showToast('Page mode');
+      readingPane.scrollTop = 0;
+      setupPagination();
+      if (!quiet) showToast('Page mode');
     }
+    void readingContent.offsetHeight;
+    goToBlock(anchor);
+    requestAnimationFrame(() => readingContent.classList.remove('no-transition'));
+    savePosition();
     try { localStorage.setItem('reader_mode_' + state.slug, mode); } catch(e) {}
   }
+
+  // Keep the place (and chapter title) up to date while scrolling
+  let scrollSaveTimer = null;
+  readingPane.addEventListener('scroll', () => {
+    if (state.readingMode !== 'scroll') return;
+    clearTimeout(scrollSaveTimer);
+    scrollSaveTimer = setTimeout(() => { detectActiveSectionScroll(); savePosition(); }, 150);
+  }, { passive: true });
 
   function toggleReadingMode() {
     setReadingMode(state.readingMode === 'page' ? 'scroll' : 'page');
@@ -1422,10 +1483,12 @@ body[data-reading-mode="scroll"] .toolbar-group:first-child {
     document.documentElement.style.setProperty('--r-font-size', state.fontSize + 'px');
     fontLabel.textContent = state.fontSize;
     savePrefs();
-    // Recalculate pages after font change
+    // Recalculate pages after font change, keeping the same place in the book
+    const keep = state.sections.length ? currentBlockIndex() : null;
     requestAnimationFrame(() => {
       readingContent.classList.add('no-transition');
-      if (state.readingMode === 'page') { setupPagination(); goToPage(state.currentPage); }
+      if (state.readingMode === 'page') setupPagination();
+      if (keep != null) goToBlock(keep);
       requestAnimationFrame(() => readingContent.classList.remove('no-transition'));
     });
   }
@@ -1503,6 +1566,7 @@ body[data-reading-mode="scroll"] .toolbar-group:first-child {
     try {
       sessionStorage.setItem(`goe-reader-pos-${state.slug}`, JSON.stringify({
         page: state.currentPage,
+        block: currentBlockIndex(),
         sectionId: state.sections[state.activeIdx]?.id
       }));
     } catch {}
@@ -1517,7 +1581,14 @@ body[data-reading-mode="scroll"] .toolbar-group:first-child {
     } catch {}
 
     const target = sessionPos || state.bookmarks[state.slug];
-    if (target?.page != null) {
+    let savedMode = null;
+    try { savedMode = localStorage.getItem('reader_mode_' + state.slug); } catch {}
+    if (savedMode === 'scroll' && state.readingMode !== 'scroll') setReadingMode('scroll', true);
+    if (target?.block != null) {
+      readingContent.classList.add('no-transition');
+      goToBlock(target.block);
+      requestAnimationFrame(() => readingContent.classList.remove('no-transition'));
+    } else if (target?.page != null && state.readingMode === 'page') {
       readingContent.classList.add('no-transition');
       goToPage(target.page);
       requestAnimationFrame(() => readingContent.classList.remove('no-transition'));
