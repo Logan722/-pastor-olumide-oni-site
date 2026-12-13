@@ -119,8 +119,8 @@
       .lib-tools select{max-width:118px}
     }
   </style>
-  <div class="head-row">
-    <div><h2 class="d h2">Read online</h2><p class="muted" style="margin:6px 0 0" id="bookCount"></p></div>
+  <div style="text-align:center;margin:0 auto 28px">
+    <h2 class="d h2">Read online</h2><p class="muted" style="margin:6px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" id="bookCount"></p>
   </div>
 
   <div class="lib-shelf" id="continueShelf" hidden>
@@ -194,7 +194,7 @@ document.addEventListener('DOMContentLoaded', function () {
   var moreBtn = document.getElementById('moreBtn'), newShelf = document.getElementById('newShelf');
   var PAGE = 12, shown = PAGE, topic = '', q = '', sort = 'new';
   var bySlug = {}; books.forEach(function (b) { bySlug[b.slug] = b; });
-  cnt.textContent = books.length + ' books online, free to read. More are added every week.';
+  cnt.textContent = books.length + ' free books, with more added every week';
 
   // Newest shelf: the last books added
   document.getElementById('newRow').innerHTML = books.slice(-6).reverse().map(function (b, i) {
@@ -258,7 +258,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }).join('') : '<div class="empty">No book matches that yet. <a href="contact.html?reason=general">Ask us for it</a> and we\'ll put it online.</div>';
     var left = list.length - page.length;
     document.getElementById('moreWrap').hidden = left <= 0;
-    moreBtn.textContent = 'Show ' + Math.min(left, PAGE) + ' more (' + left + ' left)';
+    moreBtn.textContent = 'Show more';
   }
   moreBtn.addEventListener('click', function () { shown += PAGE; render(); });
   var t; search.addEventListener('input', function (e) { clearTimeout(t); t = setTimeout(function () { q = e.target.value; shown = PAGE; render(); }, 120); });
