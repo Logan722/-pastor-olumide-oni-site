@@ -60,7 +60,7 @@
       <p class="eyebrow">The Book Ministry</p>
       <h1 class="d h1">Over a hundred books. One anointing.</h1>
       <p class="lead" style="margin:0">For over three decades, Pastor Olumide Oni has committed the revelations of his pulpit to the written page: a growing library on prayer, deliverance, the prophetic and the unfailing fire of the Lord.</p>
-      <div class="row"><a class="btn btn-sun" href="#library">Start reading free</a><a class="btn btn-line" href="contact.html?reason=general" style="color:#fff">Request a book</a></div>
+      <div class="row hero-btns"><a class="btn btn-sun" href="#library">Start reading free</a><a class="btn btn-line" href="contact.html?reason=general" style="color:#fff">Request a book</a></div>
     </div>
     <div class="pic" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:end">
       <img src="img/covers/your-delay-is-over.jpg" alt="" style="height:auto;aspect-ratio:2/3;border:0;border-radius:6px 12px 12px 6px;transform:rotate(-4deg)">
@@ -111,6 +111,7 @@
     .lib-more[hidden]{display:none}.lib-more{display:flex;justify-content:center;margin-top:26px}
     .lib-count{margin:0 0 14px;font-weight:600;font-size:14px;color:var(--muted)}
     @media (max-width:600px){
+      .hero-btns{justify-content:center}.req-row{justify-content:center}.req-block{text-align:center}
       .lib-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 14px}
       .lib-card .s{display:none}
       .lib-card .t{font-size:14.5px}
@@ -129,7 +130,7 @@
   </div>
 
   <div class="lib-shelf" id="newShelf">
-    <h3>Newest books <small>just added to the library</small></h3>
+    <h3>Newest books <small>just added</small></h3>
     <div class="shelf-row" id="newRow"></div>
   </div>
 
@@ -150,10 +151,10 @@
 
 <section class="on-mist">
   <div class="wrap band split">
-    <div style="display:flex;flex-direction:column;gap:14px">
+    <div class="req-block" style="display:flex;flex-direction:column;gap:14px">
       <h2 class="d h2">Tap any book to read in full</h2>
       <p style="margin:0;color:var(--body)">Every book opens right here on the site, on desktop or mobile. Read at your own pace. If the book you want isn't online yet, reach out and the ministry will respond.</p>
-      <div class="row"><a class="btn btn-blue" href="contact.html?reason=general">Request a book</a></div>
+      <div class="row req-row"><a class="btn btn-blue" href="contact.html?reason=general">Request a book</a></div>
     </div>
     <div class="tile tile-sun">
       <p class="quote" style="font-size:clamp(24px,2.6vw,34px)">"Study to shew thyself approved unto God, a workman that needeth not to be ashamed, rightly dividing the word of truth."</p>
@@ -172,6 +173,7 @@
           <a href="https://www.youtube.com/@PastorOlumideOni" target="_blank" rel="noopener" aria-label="YouTube"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4" fill="#FF0000"/><path d="M10 9v6l5-3z" fill="#fff"/></svg></a>
           <a href="https://www.facebook.com/PastorOlumideOni" target="_blank" rel="noopener" aria-label="Facebook"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#1877F2"/><path d="M13.2 19v-5.6h1.9l.3-2.2h-2.2V9.8c0-.6.2-1.1 1.1-1.1h1.2V6.8c-.2 0-.9-.1-1.7-.1-1.7 0-2.8 1-2.8 2.9v1.6H9.1v2.2H11V19z" fill="#fff"/></svg></a>
           <a href="https://www.instagram.com/pastorolumideoni" target="_blank" rel="noopener" aria-label="Instagram"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="#fff" stroke="none"/></svg></a>
+          <a href="https://x.com/PstOlumideOni" target="_blank" rel="noopener" aria-label="X (Twitter)"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.77L17.75 3zm-1.08 16.17h1.7L7.4 4.74H5.58l11.09 14.43z"/></svg></a>
         </div>
       </div>
       <div><h2>Watch and read</h2><ul>
@@ -192,14 +194,15 @@ document.addEventListener('DOMContentLoaded', function () {
   var grid = document.getElementById('bookGrid'), cnt = document.getElementById('bookCount'), libCount = document.getElementById('libCount');
   var search = document.getElementById('bookSearch'), sortSel = document.getElementById('bookSort'), chips = document.getElementById('topicChips');
   var moreBtn = document.getElementById('moreBtn'), newShelf = document.getElementById('newShelf');
-  var PAGE = 12, shown = PAGE, topic = '', q = '', sort = 'new';
+  var NEW_COUNT = 2; // how many of the latest books count as new
+  var PAGE = 4, shown = 0, topic = '', q = '', sort = 'new';
   var bySlug = {}; books.forEach(function (b) { bySlug[b.slug] = b; });
   cnt.textContent = books.length + ' free books, with more added every week';
 
   // Newest shelf: the last books added
-  document.getElementById('newRow').innerHTML = books.slice(-6).reverse().map(function (b, i) {
+  document.getElementById('newRow').innerHTML = books.slice(-NEW_COUNT).reverse().map(function (b, i) {
     return '<a ' + link(b.slug) + '><img src="' + esc(b.cover) + '" alt="Cover of ' + esc(b.title) + '" loading="lazy">' +
-      (i < 2 ? '<span class="new">NEW</span>' : '') + esc(b.title) + '</a>';
+      '<span class="new">NEW</span>' + esc(b.title) + '</a>';
   }).join('');
 
   // Continue reading: books opened in the reader on this device
@@ -224,7 +227,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
   chips.addEventListener('click', function (e) {
     var c = e.target.closest('.tchip'); if (!c) return;
-    topic = c.getAttribute('data-t'); shown = PAGE; drawChips(); render();
+    topic = c.getAttribute('data-t'); shown = rowsPage(); drawChips(); render();
   });
 
   function words(s) { return (s || '').toLowerCase().split(/\s+/).filter(Boolean); }
@@ -233,6 +236,8 @@ document.addEventListener('DOMContentLoaded', function () {
     w.forEach(function (x) { out = out.replace(new RegExp('(' + x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'ig'), '<mark>$1</mark>'); });
     return out;
   }
+  function cols() { return Math.max(1, getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length); }
+  function rowsPage() { return cols() * 2; }
   function render() {
     var w = words(q);
     var list = books.filter(function (b) {
@@ -260,10 +265,10 @@ document.addEventListener('DOMContentLoaded', function () {
     document.getElementById('moreWrap').hidden = left <= 0;
     moreBtn.textContent = 'Show more';
   }
-  moreBtn.addEventListener('click', function () { shown += PAGE; render(); });
-  var t; search.addEventListener('input', function (e) { clearTimeout(t); t = setTimeout(function () { q = e.target.value; shown = PAGE; render(); }, 120); });
-  sortSel.addEventListener('change', function () { sort = sortSel.value; shown = PAGE; render(); });
-  drawChips(); render();
+  moreBtn.addEventListener('click', function () { shown += rowsPage() * 2; render(); });
+  var t; search.addEventListener('input', function (e) { clearTimeout(t); t = setTimeout(function () { q = e.target.value; shown = rowsPage(); render(); }, 120); });
+  sortSel.addEventListener('change', function () { sort = sortSel.value; shown = rowsPage(); render(); });
+  shown = rowsPage(); drawChips(); render();
 });
 </script>
 </body>
