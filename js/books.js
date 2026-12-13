@@ -125,5 +125,12 @@ window.BOOKS = [
   "category": "Progress & Elevation",
   "desc": "God's movement is always upward. A call to break free from stagnation and rise to the next level with God.",
   "cover": "img/covers/moving-to-the-next-level.jpg"
+ },
+ {
+  "slug": "dealing-with-organized-battles",
+  "title": "Dealing With Organized Battles",
+  "category": "Spiritual Warfare & Victory",
+  "desc": "When the enemy organizes, God intervenes. How to recognize organized battles and overcome them through Christ and prayer.",
+  "cover": "img/covers/dealing-with-organized-battles.jpg"
  }
 ];
