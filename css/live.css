@@ -238,3 +238,5 @@ body.lb-lock{overflow:hidden}
 #reasonCards{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))!important}
 #topicGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media (max-width:899px){#topicGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* phones: centre the footer social icons and the stat tiles */
+@media (max-width:600px){.site-foot .socials{justify-content:center}.stat{text-align:center}}

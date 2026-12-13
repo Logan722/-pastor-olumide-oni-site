@@ -1570,6 +1570,16 @@ body[data-reading-mode="scroll"] .toolbar-group:first-child {
         sectionId: state.sections[state.activeIdx]?.id
       }));
     } catch {}
+    // Remember recently read books on this device (books page "Continue reading")
+    try {
+      const sec = state.sections[state.activeIdx];
+      const blocks = readingBlocks().length || 1;
+      const pct = state.readingMode === 'scroll' ? (currentBlockIndex() / blocks) * 100
+        : (state.totalPages > 1 ? (state.currentPage / (state.totalPages - 1)) * 100 : 0);
+      let recent = JSON.parse(localStorage.getItem('poo-reader-recent') || '[]').filter(r => r.slug !== state.slug);
+      recent.unshift({ slug: state.slug, label: sec ? ((sec.num ? sec.num + ': ' : '') + sec.label) : '', pct: Math.round(pct), t: Date.now() });
+      localStorage.setItem('poo-reader-recent', JSON.stringify(recent.slice(0, 6)));
+    } catch {}
   }
 
   function restorePosition() {
