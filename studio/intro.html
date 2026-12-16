@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intro video · Studio</title>
+<link rel="icon" href="/favicon.ico">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<!--
+  The intro video always lives at the same links:
+    Watch / download page:  https://pastorolumideoni.com/studio/intro
+    The video file itself:  https://pastorolumideoni.com/studio/intro.mp4   (OBS Media Source, "Local File" unticked)
+    Full screen for OBS:    https://pastorolumideoni.com/studio/intro?obs=1  (Browser Source 1920x1080)
+  Swap the video in /studio/edit and every one of these links plays the new one.
+-->
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#0F1B3D;color:#fff;font:16px/1.5 'Plus Jakarta Sans',system-ui,sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+  .card{width:min(960px,100%)}
+  .eyebrow{color:#FFC93C;font-weight:800;letter-spacing:.12em;text-transform:uppercase;font-size:13px;margin:0}
+  h1{font:400 clamp(30px,5vw,48px)/1.05 Anton,Impact,sans-serif;text-transform:uppercase;margin:6px 0 18px}
+  video{width:100%;aspect-ratio:16/9;background:#000;border-radius:16px;display:block}
+  .row{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
+  .btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 20px;border-radius:12px;font:700 15px inherit;font-family:inherit;text-decoration:none;border:0;cursor:pointer}
+  .sun{background:#FFC93C;color:#0F1B3D}.ghost{background:rgba(255,255,255,.1);color:#fff}
+  .link{margin-top:22px;font-size:14px;color:#DCE4FF}
+  code{background:rgba(255,255,255,.1);padding:3px 8px;border-radius:6px;word-break:break-all}
+  .small{font-size:13px;color:#9fb0dd;margin-top:6px}
+  body.obs{background:#000;padding:0;display:block}
+  body.obs .card{width:100vw;height:100vh}
+  body.obs video{width:100%;height:100%;border-radius:0;aspect-ratio:auto;object-fit:contain}
+  body.obs .hide-obs{display:none}
+</style>
+</head>
+<body>
+<main class="card">
+  <p class="eyebrow hide-obs">Pastor Olumide Oni · Studio</p>
+  <h1 class="hide-obs" id="t">Intro video</h1>
+  <video id="v" controls playsinline preload="metadata" src="/studio/intro.mp4"></video>
+  <div class="row hide-obs">
+    <a class="btn sun" id="dl" href="/studio/intro.mp4" download="intro.mp4">Download video</a>
+    <button class="btn ghost" id="copy" type="button">Copy link to share</button>
+  </div>
+  <p class="link hide-obs">This link never changes, even when the video is replaced: <code id="lnk"></code></p>
+  <p class="small hide-obs" id="upd"></p>
+</main>
+<script>
+(function(){
+  var p = new URLSearchParams(location.search), v = document.getElementById("v");
+  if (p.get("obs")){ document.body.className = "obs"; v.removeAttribute("controls"); v.autoplay = true; v.play && v.play().catch(function(){}); }
+  var page = location.origin + "/studio/intro";
+  document.getElementById("lnk").textContent = page;
+  document.getElementById("copy").onclick = function(){
+    var b = this; (navigator.clipboard ? navigator.clipboard.writeText(page) : Promise.reject()).then(function(){ b.textContent = "Link copied"; setTimeout(function(){ b.textContent = "Copy link to share"; }, 2000); }).catch(function(){ prompt("Copy this link", page); });
+  };
+  fetch("/studio/api/board", {cache:"no-store"}).then(function(r){ return r.json(); }).then(function(b){
+    if (b.intro && b.intro.title) document.getElementById("t").textContent = b.intro.title;
+    if (b.updated) document.getElementById("upd").textContent = "Studio last updated " + new Date(b.updated).toLocaleString();
+  }).catch(function(){});
+})();
+</script>
+</body>
+</html>

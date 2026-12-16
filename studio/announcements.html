@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Announcements · Studio</title>
+<link rel="icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<!--
+  OBS: add a Browser Source with this page's address, width 1920, height 1080.
+    Full screen slides:  https://pastorolumideoni.com/studio/announcements
+    Lower third only:    https://pastorolumideoni.com/studio/announcements?mode=lower
+  The lower third has a see-through background, so it sits on top of the camera.
+  The page checks for new announcements every minute; nothing to refresh in OBS.
+-->
+<style>
+  :root{--w:1920px;--h:1080px}
+  html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent}
+  body{font-family:'Plus Jakarta Sans',system-ui,sans-serif}
+  /* the stage is always 1920x1080 and is scaled to fit whatever window it is in */
+  #stage{position:absolute;left:0;top:0;width:var(--w);height:var(--h);transform-origin:0 0}
+
+  /* ---------- full screen ---------- */
+  .full{position:absolute;inset:0;display:flex;flex-direction:column;padding:80px 110px 70px}
+  .full .top{display:flex;align-items:center;gap:26px}
+  .full .top img{width:96px;height:96px;border-radius:50%;object-fit:cover}
+  .full .kicker{font-size:30px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+  .full .name{font-size:26px;font-weight:600;opacity:.8;margin-top:2px}
+  .full .dots{margin-left:auto;display:flex;gap:12px}
+  .full .dots i{width:16px;height:16px;border-radius:50%;opacity:.35}
+  .full .dots i.on{opacity:1}
+  .slide{flex:1;display:flex;align-items:center;gap:80px;opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease}
+  .slide.in{opacity:1;transform:none}
+  .slide .txt{flex:1}
+  .slide h1{margin:0;font-size:124px;line-height:1;text-transform:uppercase;text-wrap:balance}
+  .slide .when{display:inline-block;margin-top:34px;font-size:44px;font-weight:800;padding:12px 28px;border-radius:14px}
+  .slide p{margin:34px 0 0;font-size:42px;line-height:1.35;font-weight:500;max-width:1250px;text-wrap:pretty}
+  .slide .pic{flex:none;width:620px;height:620px;border-radius:28px;object-fit:cover;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+  .full .foot{display:flex;justify-content:space-between;font-size:28px;font-weight:600;opacity:.85}
+  .bar{height:8px;border-radius:4px;margin-top:22px;overflow:hidden}
+  .bar b{display:block;height:100%;width:0}
+
+  .t-blue .full{background:radial-gradient(1200px 700px at 85% 10%,#2f63f0 0,transparent 60%),linear-gradient(135deg,#1E4FD8,#0F1B3D);color:#fff}
+  .t-blue .kicker,.t-blue .slide .when{color:#0F1B3D}
+  .t-blue .kicker{color:#FFC93C}
+  .t-blue .slide h1{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.01em}
+  .t-blue .slide .when{background:#FFC93C}
+  .t-blue .dots i,.t-blue .bar b{background:#FFC93C}.t-blue .bar{background:rgba(255,255,255,.15)}
+
+  .t-gold .full{background:radial-gradient(1100px 650px at 80% 0,#2a2210 0,transparent 65%),#050505;color:#f3e6c4}
+  .t-gold .kicker{color:#d4af37}
+  .t-gold .slide h1{font-family:Cinzel,serif;font-weight:700;font-size:108px;background:linear-gradient(180deg,#f6e27a,#d4af37 55%,#a67c1b);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .t-gold .slide .when{background:transparent;color:#f6e27a;border:3px solid #d4af37}
+  .t-gold .dots i,.t-gold .bar b{background:#d4af37}.t-gold .bar{background:rgba(212,175,55,.18)}
+
+  /* ---------- lower third ---------- */
+  .lower{position:absolute;left:80px;right:80px;bottom:70px;display:flex;align-items:stretch;border-radius:22px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.4);opacity:0;transform:translateY(40px);transition:opacity .6s ease,transform .6s ease}
+  .lower.in{opacity:1;transform:none}
+  .lower .tag{flex:none;display:flex;align-items:center;padding:0 38px;font-size:30px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+  .lower .box{flex:1;padding:22px 36px}
+  .lower h2{margin:0;font-size:52px;line-height:1.05;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lower .sub{margin-top:6px;font-size:32px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .t-blue .lower .tag{background:#FFC93C;color:#0F1B3D}.t-blue .lower .box{background:#1E4FD8;color:#fff}
+  .t-blue .lower h2{font-family:Anton,Impact,sans-serif;font-weight:400}
+  .t-gold .lower .tag{background:linear-gradient(180deg,#f6e27a,#b8902a);color:#111}.t-gold .lower .box{background:rgba(5,5,5,.92);color:#f3e6c4}
+  .t-gold .lower h2{font-family:Cinzel,serif;color:#f6e27a}
+
+  /* ---------- ticker ---------- */
+  .ticker{position:absolute;left:0;right:0;bottom:0;height:64px;display:flex;align-items:center;overflow:hidden;font-size:32px;font-weight:700}
+  .ticker span{white-space:nowrap;padding-left:100%;animation:crawl linear infinite}
+  @keyframes crawl{to{transform:translateX(-100%)}}
+  .t-blue .ticker{background:#0F1B3D;color:#fff}.t-gold .ticker{background:#000;color:#f6e27a;border-top:2px solid #d4af37}
+  .full.has-ticker{padding-bottom:110px}
+  .lower.has-ticker{bottom:100px}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script>
+(function(){
+  var params = new URLSearchParams(location.search);
+  var MODE = params.get("mode") === "lower" ? "lower" : "full";
+  var THEME = params.get("theme"); // lets one OBS scene force a look; otherwise the editor's choice
+  var stage = document.getElementById("stage");
+  var board = null, sig = "", idx = 0, timer = null;
+
+  var SAMPLE = {theme:"blue",heading:"Announcements",seconds:8,ticker:"",items:[
+    {title:"You Will End Well",when:"Wednesday · 8:30 AM CT",body:"Close 2026 strong. Join Pastor Olumide Oni live on YouTube and Facebook.",show:true},
+    {title:"Command the Year",when:"January 2027",body:"Start the new year in prayer with us. Register free at pastorolumideoni.com.",show:true}
+  ]};
+
+  function fit(){
+    var s = Math.min(innerWidth/1920, innerHeight/1080);
+    stage.style.transform = "translate(" + (innerWidth-1920*s)/2 + "px," + (innerHeight-1080*s)/2 + "px) scale(" + s + ")";
+  }
+  addEventListener("resize", fit); fit();
+
+  function esc(s){return String(s||"").replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+  function list(){return (board.items||[]).filter(function(i){return i.show!==false && (i.title||i.body)})}
+
+  function render(){
+    var items = list();
+    document.body.className = "t-" + (THEME === "gold" || THEME === "blue" ? THEME : board.theme || "blue");
+    var tick = board.ticker ? '<div class="ticker"><span style="animation-duration:' + Math.max(18, board.ticker.length/6) + 's">' + esc(board.ticker) + '</span></div>' : "";
+    if (!items.length){ stage.innerHTML = tick; return; }
+    if (idx >= items.length) idx = 0;
+    var it = items[idx];
+    if (MODE === "lower"){
+      stage.innerHTML = '<div class="lower' + (tick?" has-ticker":"") + '"><div class="tag">' + esc(board.heading) + '</div><div class="box"><h2>' + esc(it.title) + '</h2>' +
+        ((it.when||it.body) ? '<div class="sub">' + esc([it.when,it.body].filter(Boolean).join(" · ")) + '</div>' : "") + '</div></div>' + tick;
+    } else {
+      var dots = items.length > 1 ? '<div class="dots">' + items.map(function(_,i){return '<i class="' + (i===idx?"on":"") + '"></i>'}).join("") + '</div>' : "";
+      stage.innerHTML = '<div class="full' + (tick?" has-ticker":"") + '">' +
+        '<div class="top"><img src="/img/pastor-portrait.jpg" alt=""><div><div class="kicker">' + esc(board.heading) + '</div><div class="name">Pastor Olumide Oni</div></div>' + dots + '</div>' +
+        '<div class="slide"><div class="txt"><h1>' + esc(it.title) + '</h1>' + (it.when ? '<div class="when">' + esc(it.when) + '</div>' : "") + (it.body ? '<p>' + esc(it.body) + '</p>' : "") + '</div>' +
+        (it.image ? '<img class="pic" src="' + esc(it.image) + '" alt="">' : "") + '</div>' +
+        '<div class="foot"><span>pastorolumideoni.com</span><span>YouTube · Facebook · Instagram</span></div>' +
+        (items.length > 1 ? '<div class="bar"><b></b></div>' : "") + '</div>' + tick;
+      var bar = stage.querySelector(".bar b");
+      if (bar){ bar.style.transition = "none"; bar.style.width = "0"; requestAnimationFrame(function(){ requestAnimationFrame(function(){ bar.style.transition = "width " + board.seconds + "s linear"; bar.style.width = "100%"; }); }); }
+    }
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){ var el = stage.querySelector(".slide,.lower"); if (el) el.classList.add("in"); }); });
+  }
+
+  function next(){
+    clearTimeout(timer);
+    render();
+    var n = list().length;
+    if (n > 1) timer = setTimeout(function(){ idx = (idx + 1) % n; next(); }, (board.seconds || 10) * 1000);
+  }
+
+  function load(){
+    fetch("/studio/api/board", {cache:"no-store"}).then(function(r){ if(!r.ok) throw 0; return r.json(); })
+      .then(function(b){ var s = JSON.stringify(b); if (s !== sig){ sig = s; board = b; idx = 0; next(); } })
+      .catch(function(){ if (!board){ board = SAMPLE; next(); } });
+  }
+  // The editor shows unsaved changes by sending them here (studio/edit.html)
+  if (params.get("preview")){
+    addEventListener("message", function(e){ if (e.origin === location.origin && e.data && e.data.board){ var s = JSON.stringify(e.data.board); if (s !== sig){ sig = s; board = e.data.board; if (idx >= list().length) idx = 0; next(); } } });
+    board = SAMPLE; next();
+    return;
+  }
+  load();
+  setInterval(load, 60000);
+})();
+</script>
+</body>
+</html>
