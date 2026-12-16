@@ -331,6 +331,24 @@ window.BOOKS = [
    "God's Intervention In Organized Battles",
    "How To Deal With Organized Battles"
   ]
+ },
+ {
+  "slug": "arresting-the-evil-signs",
+  "title": "Arresting The Evil Signs",
+  "category": "Spiritual Warfare & Discernment",
+  "desc": "Evil signs announce evils to come. Learn to discern them by the Spirit of God and arrest them before they manifest, through grace, anointing, faith and prayer.",
+  "cover": "img/covers/arresting-the-evil-signs.jpg",
+  "release": "2026-12-20",
+  "themes": [
+   "Prayer & Spiritual Warfare"
+  ],
+  "chapters": [
+   "The Sign Of Death",
+   "Don't Take Chances",
+   "Beware Of Betrayers",
+   "The Dream Sign",
+   "Cases That Require Higher Anointing"
+  ]
  }
 ];
 
