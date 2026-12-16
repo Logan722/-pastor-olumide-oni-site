@@ -1,6 +1,8 @@
 /* Book list: one entry per free book, oldest first (the last entry is the newest).
    Add a new book at the END (plus its page in /books and cover in /img/covers).
-   themes: one or more of the topic filters on the books page. chapters: chapter titles, used by search. */
+   themes: one or more of the topic filters on the books page. chapters: chapter titles, used by search.
+   release: optional "YYYY-MM-DD" (a Sunday). The book stays hidden until midnight Central time on that day,
+   so several weekly books can be queued in one update. */
 window.BOOK_THEMES = ["Prayer & Spiritual Warfare", "Breakthrough & Elevation", "Destiny & Purpose", "Peace in Hard Times", "Restoration & Joy", "Faith & Devotion"];
 window.BOOKS = [
  {
@@ -331,3 +333,8 @@ window.BOOKS = [
   ]
  }
 ];
+
+/* Weekly releases: hide queued books until their release day (midnight US Central = 06:00 UTC). */
+window.BOOKS = window.BOOKS.filter(function (b) {
+  return !b.release || new Date(b.release + 'T06:00:00Z').getTime() <= Date.now();
+});
