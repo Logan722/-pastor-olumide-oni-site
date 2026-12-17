@@ -349,6 +349,82 @@ window.BOOKS = [
    "The Dream Sign",
    "Cases That Require Higher Anointing"
   ]
+ },
+ {
+  "slug": "your-opposition-and-your-opportunity",
+  "title": "Your Opposition And Your Opportunity",
+  "category": "Breakthrough & Victory",
+  "desc": "Every opportunity comes with opposition. How the Holy Spirit pushes you past internal and external oppositions into the door God has opened.",
+  "cover": "img/covers/your-opposition-and-your-opportunity.jpg",
+  "release": "2026-12-27",
+  "themes": [
+   "Breakthrough & Elevation",
+   "Destiny & Purpose"
+  ],
+  "chapters": [
+   "You Need A 'Dangerous' Push",
+   "To Every Opportunity, There Is Opposition",
+   "The Holy Spirit And Your Victory",
+   "Dealing With Your Internal Oppositions",
+   "Dealing With External Oppositions"
+  ]
+ },
+ {
+  "slug": "never-stop-praying",
+  "title": "Never Stop Praying",
+  "category": "Prayer & Spiritual Growth",
+  "desc": "Great destinies attract great attacks, and prayer is how they survive. What happens when we stop praying, why people stop, and why you never should.",
+  "cover": "img/covers/never-stop-praying.jpg",
+  "release": "2027-01-03",
+  "themes": [
+   "Prayer & Spiritual Warfare",
+   "Faith & Devotion"
+  ],
+  "chapters": [
+   "To Every Great Destiny, There Is Great Satanic Attack",
+   "When You Stop Praying",
+   "The Possibilities Of Prayer",
+   "12 Reasons Behind Prayerlessness",
+   "When God Does Not Answer Your Prayer"
+  ]
+ },
+ {
+  "slug": "hard-difficult-but-not-impossible",
+  "title": "Hard, Difficult But Not Impossible",
+  "category": "Faith & Miracles",
+  "desc": "Life brings hard and difficult seasons, but nothing is impossible with God. True stories of impossible situations turned around, and how to survive hard times.",
+  "cover": "img/covers/hard-difficult-but-not-impossible.jpg",
+  "release": "2027-01-10",
+  "themes": [
+   "Peace in Hard Times",
+   "Faith & Devotion"
+  ],
+  "chapters": [
+   "Divorce Without Notice",
+   "The Impossible Is Possible",
+   "Promotion Resisted But Granted",
+   "What Wrong Prayers Can Do",
+   "How To Survive Hard and Difficult Times"
+  ]
+ },
+ {
+  "slug": "deliverance-from-deep-affliction",
+  "title": "Deliverance From Deep Affliction",
+  "category": "Deliverance & Restoration",
+  "desc": "Some afflictions run deep. How to recognize the signs and mission of deep affliction, and the deliverance God has provided through the blood of Jesus.",
+  "cover": "img/covers/deliverance-from-deep-affliction.jpg",
+  "release": "2027-01-17",
+  "themes": [
+   "Prayer & Spiritual Warfare",
+   "Restoration & Joy"
+  ],
+  "chapters": [
+   "Parents-In-Law Afflicted Their Children For 9 Years",
+   "When Parents Unite To Afflict Their Children",
+   "The Mission Of Deep Afflictions",
+   "Signs Of Deep Afflictions",
+   "How To Deal With Deep Afflictions"
+  ]
  }
 ];
 
