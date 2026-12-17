@@ -11,7 +11,7 @@
   The intro video always lives at the same links:
     Watch / download page:  https://pastorolumideoni.com/studio/intro
     The video file itself:  https://pastorolumideoni.com/studio/intro.mp4   (OBS Media Source, "Local File" unticked)
-    Full screen for OBS:    https://pastorolumideoni.com/studio/intro?obs=1  (Browser Source 1920x1080)
+    Full screen for OBS:    https://pastorolumideoni.com/studio/intro?obs=1  (Browser Source 1920x1080, tick "Control audio via OBS"; restarts each time the scene goes live)
   Swap the video in /studio/edit and every one of these links plays the new one.
 -->
 <style>
@@ -48,7 +48,11 @@
 <script>
 (function(){
   var p = new URLSearchParams(location.search), v = document.getElementById("v");
-  if (p.get("obs")){ document.body.className = "obs"; v.removeAttribute("controls"); v.autoplay = true; v.play && v.play().catch(function(){}); }
+  if (p.get("obs")){
+    document.body.className = "obs"; v.removeAttribute("controls"); v.autoplay = true; v.play && v.play().catch(function(){});
+    // OBS: play from the start every time the scene is switched to
+    addEventListener("obsSourceActiveChanged", function(e){ if (!e.detail) return; if (e.detail.active){ v.currentTime = 0; v.play().catch(function(){}); } else { v.pause(); } });
+  }
   var page = location.origin + "/studio/intro";
   document.getElementById("lnk").textContent = page;
   document.getElementById("copy").onclick = function(){

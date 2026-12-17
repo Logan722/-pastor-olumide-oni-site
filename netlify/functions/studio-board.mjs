@@ -10,18 +10,31 @@
 import { getStore } from "@netlify/blobs";
 import { timingSafeEqual } from "node:crypto";
 
+// Shown until the first save from studio/edit. "until" hides an item after that date (Central Time).
+const MR2 = "https://mfmmegaregion2usa.org/img/";
 const DEFAULT_BOARD = {
   theme: "blue",
   heading: "Announcements",
-  seconds: 10,
+  seconds: 12,
   items: [
-    {
-      title: "Wednesday Prayer & Teaching",
-      when: "Every Wednesday · 8:30 AM CT",
-      body: "Join Pastor Olumide Oni live on YouTube and Facebook.",
-      image: "",
-      show: true,
-    },
+    { title: "Wednesday Live Service", when: "Every Wednesday · 8:30 AM CT",
+      body: "Pastor Olumide Oni opens the Word live on YouTube and Facebook. Invite someone to join you.",
+      image: "/img/photos/pastor-oni-gold.jpg", until: "", show: true },
+    { title: "Healing & Deliverance Hour", when: "Every Tuesday · 7:00 PM CT",
+      body: "An hour of prayer for healing, deliverance and breakthrough, live from MFM Mega Region 2.",
+      image: MR2 + "healing-deliverance-hour.jpg", until: "", show: true },
+    { title: "Open Heaven Encounter", when: "Every Thursday · 6:00 PM CT",
+      body: "Come expecting the heavens to open over your life. Live from MFM Mega Region 2.",
+      image: MR2 + "open-heaven-encounter.jpg", until: "", show: true },
+    { title: "MFM Ministerial Schools 2027", when: "January 6–15, 2027",
+      body: "Registration is open. Start with the School of Biblical Studies. Register at mfmamerica.org or call (281) 888-5408.",
+      image: MR2 + "announcements/ministerial-schools-2027.jpg", until: "2027-01-15", show: true },
+    { title: "Speak to the Womb of the Year 2027", when: "Fri Jan 15 – Sun Jan 17 · Houston",
+      body: "Three nights with Dr. D. K. Olukoya at MFM USA Prayer City. Free registration at mfmmegaregion2usa.org.",
+      image: MR2 + "announcements/command-the-year-2027.jpg", until: "2027-01-17", show: true },
+    { title: "Ministers' Conference", when: "Sat Jan 16 · 9 AM–12 noon CT",
+      body: "A morning conference for ministers during Command the Year 2027 at MFM USA Prayer City, Houston.",
+      image: MR2 + "announcements/ministers-conference-2027.jpg", until: "2027-01-16", show: true },
   ],
   ticker: "",
   intro: { url: "/studio/intro-video.mp4", title: "Intro video" },
@@ -55,6 +68,7 @@ function clean(input) {
       when: str(i && i.when, 120),
       body: str(i && i.body, 600),
       image: /^(https:\/\/|\/)/.test(str(i && i.image, 1000)) ? str(i.image, 1000) : "",
+      until: /^\d{4}-\d{2}-\d{2}$/.test(str(i && i.until, 10)) ? str(i.until, 10) : "",
       show: !(i && i.show === false),
     })),
     ticker: str(b.ticker, 600),

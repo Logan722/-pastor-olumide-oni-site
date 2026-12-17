@@ -10,10 +10,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <!--
-  OBS: add a Browser Source with this page's address, width 1920, height 1080.
-    Full screen slides:  https://pastorolumideoni.com/studio/announcements
-    Lower third only:    https://pastorolumideoni.com/studio/announcements?mode=lower
-  The lower third has a see-through background, so it sits on top of the camera.
+  OBS: add a Browser Source, URL https://pastorolumideoni.com/studio/announcements,
+  width 1920, height 1080. It fills the whole scene by itself; no clicking needed.
+  Each time the scene is switched to, the slides start again from the first one.
   The page checks for new announcements every minute; nothing to refresh in OBS.
 -->
 <style>
@@ -32,13 +31,13 @@
   .full .dots{margin-left:auto;display:flex;gap:12px}
   .full .dots i{width:16px;height:16px;border-radius:50%;opacity:.35}
   .full .dots i.on{opacity:1}
-  .slide{flex:1;display:flex;align-items:center;gap:80px;opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease}
+  .slide{flex:1;min-height:0;display:flex;align-items:center;gap:80px;opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease}
   .slide.in{opacity:1;transform:none}
   .slide .txt{flex:1}
   .slide h1{margin:0;font-size:124px;line-height:1;text-transform:uppercase;text-wrap:balance}
   .slide .when{display:inline-block;margin-top:34px;font-size:44px;font-weight:800;padding:12px 28px;border-radius:14px}
   .slide p{margin:34px 0 0;font-size:42px;line-height:1.35;font-weight:500;max-width:1250px;text-wrap:pretty}
-  .slide .pic{flex:none;width:620px;height:620px;border-radius:28px;object-fit:cover;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+  .slide .pic{flex:none;width:auto;height:auto;max-width:760px;max-height:690px;border-radius:24px;box-shadow:0 30px 80px rgba(0,0,0,.35)}
   .full .foot{display:flex;justify-content:space-between;font-size:28px;font-weight:600;opacity:.85}
   .bar{height:8px;border-radius:4px;margin-top:22px;overflow:hidden}
   .bar b{display:block;height:100%;width:0}
@@ -56,25 +55,12 @@
   .t-gold .slide .when{background:transparent;color:#f6e27a;border:3px solid #d4af37}
   .t-gold .dots i,.t-gold .bar b{background:#d4af37}.t-gold .bar{background:rgba(212,175,55,.18)}
 
-  /* ---------- lower third ---------- */
-  .lower{position:absolute;left:80px;right:80px;bottom:70px;display:flex;align-items:stretch;border-radius:22px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.4);opacity:0;transform:translateY(40px);transition:opacity .6s ease,transform .6s ease}
-  .lower.in{opacity:1;transform:none}
-  .lower .tag{flex:none;display:flex;align-items:center;padding:0 38px;font-size:30px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
-  .lower .box{flex:1;padding:22px 36px}
-  .lower h2{margin:0;font-size:52px;line-height:1.05;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .lower .sub{margin-top:6px;font-size:32px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .t-blue .lower .tag{background:#FFC93C;color:#0F1B3D}.t-blue .lower .box{background:#1E4FD8;color:#fff}
-  .t-blue .lower h2{font-family:Anton,Impact,sans-serif;font-weight:400}
-  .t-gold .lower .tag{background:linear-gradient(180deg,#f6e27a,#b8902a);color:#111}.t-gold .lower .box{background:rgba(5,5,5,.92);color:#f3e6c4}
-  .t-gold .lower h2{font-family:Cinzel,serif;color:#f6e27a}
-
   /* ---------- ticker ---------- */
   .ticker{position:absolute;left:0;right:0;bottom:0;height:64px;display:flex;align-items:center;overflow:hidden;font-size:32px;font-weight:700}
   .ticker span{white-space:nowrap;padding-left:100%;animation:crawl linear infinite}
   @keyframes crawl{to{transform:translateX(-100%)}}
   .t-blue .ticker{background:#0F1B3D;color:#fff}.t-gold .ticker{background:#000;color:#f6e27a;border-top:2px solid #d4af37}
   .full.has-ticker{padding-bottom:110px}
-  .lower.has-ticker{bottom:100px}
 </style>
 </head>
 <body>
@@ -82,14 +68,12 @@
 <script>
 (function(){
   var params = new URLSearchParams(location.search);
-  var MODE = params.get("mode") === "lower" ? "lower" : "full";
   var THEME = params.get("theme"); // lets one OBS scene force a look; otherwise the editor's choice
   var stage = document.getElementById("stage");
   var board = null, sig = "", idx = 0, timer = null;
 
   var SAMPLE = {theme:"blue",heading:"Announcements",seconds:8,ticker:"",items:[
-    {title:"You Will End Well",when:"Wednesday · 8:30 AM CT",body:"Close 2026 strong. Join Pastor Olumide Oni live on YouTube and Facebook.",show:true},
-    {title:"Command the Year",when:"January 2027",body:"Start the new year in prayer with us. Register free at pastorolumideoni.com.",show:true}
+    {title:"Wednesday Live Service",when:"Every Wednesday · 8:30 AM CT",body:"Pastor Olumide Oni opens the Word live on YouTube and Facebook.",show:true}
   ]};
 
   function fit(){
@@ -99,7 +83,9 @@
   addEventListener("resize", fit); fit();
 
   function esc(s){return String(s||"").replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
-  function list(){return (board.items||[]).filter(function(i){return i.show!==false && (i.title||i.body)})}
+  // today's date in Central Time, to drop announcements whose "until" date has passed
+  function today(){ return new Date().toLocaleDateString("en-CA",{timeZone:"America/Chicago"}); }
+  function list(){var t=today();return (board.items||[]).filter(function(i){return i.show!==false && (i.title||i.body) && !(i.until && i.until < t)})}
 
   function render(){
     var items = list();
@@ -108,10 +94,7 @@
     if (!items.length){ stage.innerHTML = tick; return; }
     if (idx >= items.length) idx = 0;
     var it = items[idx];
-    if (MODE === "lower"){
-      stage.innerHTML = '<div class="lower' + (tick?" has-ticker":"") + '"><div class="tag">' + esc(board.heading) + '</div><div class="box"><h2>' + esc(it.title) + '</h2>' +
-        ((it.when||it.body) ? '<div class="sub">' + esc([it.when,it.body].filter(Boolean).join(" · ")) + '</div>' : "") + '</div></div>' + tick;
-    } else {
+    {
       var dots = items.length > 1 ? '<div class="dots">' + items.map(function(_,i){return '<i class="' + (i===idx?"on":"") + '"></i>'}).join("") + '</div>' : "";
       stage.innerHTML = '<div class="full' + (tick?" has-ticker":"") + '">' +
         '<div class="top"><img src="/img/pastor-portrait.jpg" alt=""><div><div class="kicker">' + esc(board.heading) + '</div><div class="name">Pastor Olumide Oni</div></div>' + dots + '</div>' +
@@ -122,7 +105,7 @@
       var bar = stage.querySelector(".bar b");
       if (bar){ bar.style.transition = "none"; bar.style.width = "0"; requestAnimationFrame(function(){ requestAnimationFrame(function(){ bar.style.transition = "width " + board.seconds + "s linear"; bar.style.width = "100%"; }); }); }
     }
-    requestAnimationFrame(function(){ requestAnimationFrame(function(){ var el = stage.querySelector(".slide,.lower"); if (el) el.classList.add("in"); }); });
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){ var el = stage.querySelector(".slide"); if (el) el.classList.add("in"); }); });
   }
 
   function next(){
@@ -143,6 +126,8 @@
     board = SAMPLE; next();
     return;
   }
+  // OBS tells the page when its scene goes live: start again from the first announcement
+  addEventListener("obsSourceActiveChanged", function(e){ if (e.detail && e.detail.active && board){ idx = 0; next(); load(); } });
   load();
   setInterval(load, 60000);
 })();

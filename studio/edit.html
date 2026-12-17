@@ -95,9 +95,8 @@
   <div class="preview">
     <div class="panel">
       <h2>Preview (not saved yet)</h2>
-      <div class="tabs"><button class="btn ghost on" data-mode="full" type="button">Full screen</button><button class="btn ghost" data-mode="lower" type="button">Lower third</button></div>
       <div class="screen"><iframe id="frame" title="Preview"></iframe></div>
-      <p class="hint">OBS Browser Source, 1920 × 1080:<br><code>pastorolumideoni.com/studio/announcements</code><br><code>pastorolumideoni.com/studio/announcements?mode=lower</code> (see-through, sits over the camera)</p>
+      <p class="hint">OBS Browser Source, 1920 × 1080:<br><code>pastorolumideoni.com/studio/announcements</code></p>
     </div>
   </div>
 </main>
@@ -156,6 +155,7 @@
         '<label>Title</label><input data-f="title" maxlength="120" value="' + esc(it.title) + '">' +
         '<label>Date / time line</label><input data-f="when" maxlength="120" placeholder="e.g. Sunday Dec 20 · 6 PM CT" value="' + esc(it.when) + '">' +
         '<label>Details</label><textarea data-f="body" maxlength="600">' + esc(it.body) + '</textarea>' +
+        '<label>Stop showing after (optional)</label><input data-f="until" type="date" value="' + esc(it.until) + '">' +
         '<label>Picture link (optional)</label><input data-f="image" placeholder="https://…jpg" value="' + esc(it.image) + '">';
       d.querySelectorAll("[data-f]").forEach(function(el){ el.oninput = function(){ it[el.dataset.f] = el.value; changed(); }; });
       d.querySelectorAll("[data-a]").forEach(function(b){ b.onclick = function(){
@@ -170,7 +170,7 @@
     });
   }
 
-  $("add").onclick = function(){ board.items = board.items || []; board.items.push({title:"",when:"",body:"",image:"",show:true}); drawItems(); changed(); var f = $("items").lastChild.querySelector("input"); if (f) f.focus(); };
+  $("add").onclick = function(){ board.items = board.items || []; board.items.push({title:"",when:"",body:"",image:"",until:"",show:true}); drawItems(); changed(); var f = $("items").lastChild.querySelector("input"); if (f) f.focus(); };
   ["heading","theme","seconds","ticker","introTitle","introUrl"].forEach(function(id){ $(id).addEventListener("input", function(){ read(); changed(); }); });
 
   function read(){
@@ -178,9 +178,8 @@
     board.intro = {title:$("introTitle").value, url:$("introUrl").value};
   }
 
-  function setFrame(){ var f = $("frame"); f.onload = send; f.src = "/studio/announcements?preview=1&mode=" + mode; }
+  function setFrame(){ var f = $("frame"); f.onload = send; f.src = "/studio/announcements?preview=1"; }
   function send(){ $("frame").contentWindow.postMessage({board:board}, location.origin); }
-  document.querySelectorAll(".tabs button").forEach(function(b){ b.onclick = function(){ mode = b.dataset.mode; document.querySelectorAll(".tabs button").forEach(function(x){ x.classList.toggle("on", x === b); }); setFrame(); }; });
 
   function changed(){ dirty = true; status("Unsaved changes"); send(); }
   function status(t, c){ var s = $("status"); s.textContent = t; s.className = c || ""; }
