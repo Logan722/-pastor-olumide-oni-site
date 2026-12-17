@@ -425,6 +425,25 @@ window.BOOKS = [
    "Signs Of Deep Afflictions",
    "How To Deal With Deep Afflictions"
   ]
+ },
+ {
+  "slug": "except-the-lord-builds-the-house",
+  "title": "Except The Lord Builds The House",
+  "category": "Vision & Kingdom Building",
+  "desc": "Why build for God? Five church building projects, from Mowe to Kubwa, show how buildings serve evangelism, education, worship and vision for generations.",
+  "cover": "img/covers/except-the-lord-builds-the-house.jpg",
+  "release": "2027-01-24",
+  "themes": [
+   "Destiny & Purpose",
+   "Faith & Devotion"
+  ],
+  "chapters": [
+   "Building As A Means Of Evangelization: MFM South West 9, Mowe Ultra-modern Auditorium In Focus",
+   "Building As A Means Of Revenue Generation: MFM Prayer City Chalet, Glory House In Focus",
+   "Building As A Means Of Providing Education: MFM Lagos Region 1 And Arapagi Blocks Of Schools In Focus",
+   "Building A Permanent Place Of Worship: MFM Lagos Island 4-Storey Building In Focus",
+   "Building As A Means Of Vision Continuation: MFM Kubwa Regional Headquarters' Splendid Auditorium In Focus"
+  ]
  }
 ];
 
