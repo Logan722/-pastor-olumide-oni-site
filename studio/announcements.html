@@ -14,6 +14,11 @@
   width 1920, height 1080. It fills the whole scene by itself; no clicking needed.
   Each time the scene is switched to, the slides start again from the first one.
   The page checks for new announcements every minute; nothing to refresh in OBS.
+
+  In Chrome (e.g. shared with Window Capture): F or the Full screen button = full screen,
+  Right / Space / Page Down / click = next slide, Left / Page Up = previous,
+  P = pause or resume, B = blank screen, Esc = leave full screen.
+  Presentation clickers send Page Up / Page Down, so they work too.
 -->
 <style>
   :root{--w:1920px;--h:1080px}
@@ -70,10 +75,28 @@
   @keyframes crawl{to{transform:translateX(-100%)}}
   .t-blue .ticker{background:#0F1B3D;color:#fff}.t-gold .ticker{background:#000;color:#f6e27a;border-top:2px solid #d4af37}
   .full.has-ticker{padding-bottom:110px}
+  /* Chrome controls: hidden until the mouse moves, never seen in OBS */
+  #ctl{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);display:flex;gap:8px;padding:8px;border-radius:14px;background:rgba(10,16,40,.82);opacity:0;transition:opacity .3s;z-index:10;font:600 14px 'Plus Jakarta Sans',system-ui,sans-serif}
+  #ctl.show{opacity:1}
+  #ctl button{border:0;border-radius:10px;min-width:44px;height:40px;padding:0 12px;background:rgba(255,255,255,.12);color:#fff;font:inherit;cursor:pointer}
+  #ctl button:hover{background:rgba(255,255,255,.24)}
+  #ctl span{color:#c9d3f5;align-self:center;padding:0 8px}
+  #blank{position:fixed;inset:0;background:#000;z-index:9;display:none}
+  body.blank #blank{display:block}
+  body.hidecursor{cursor:none}
 </style>
 </head>
 <body>
 <div id="stage"></div>
+<div id="blank"></div>
+<div id="ctl" aria-label="Slide controls">
+  <button type="button" data-k="prev" title="Previous (Left)">&#9664;</button>
+  <button type="button" data-k="pause" id="pp" title="Pause (P)">Pause</button>
+  <button type="button" data-k="next" title="Next (Right)">&#9654;</button>
+  <span id="pos"></span>
+  <button type="button" data-k="blank" title="Blank screen (B)">Blank</button>
+  <button type="button" data-k="fs" title="Full screen (F)">Full screen</button>
+</div>
 <script>
 (function(){
   var params = new URLSearchParams(location.search);
@@ -108,7 +131,7 @@
       stage.innerHTML = '<div class="full' + (tick?" has-ticker":"") + '">' +
         '<div class="top"><img src="/img/pastor-portrait.jpg" alt=""><div><div class="kicker">' + esc(board.heading) + '</div><div class="name">Pastor Olumide Oni</div></div>' + dots + '</div>' +
         '<div class="slide"><div class="txt' + ((it.qr||it.link) ? " has-reg" : "") + '"><h1>' + esc(it.title) + '</h1>' + (it.when ? '<div class="when">' + esc(it.when) + '</div>' : "") + (it.body ? '<p>' + esc(it.body) + '</p>' : "") +
-        ((it.qr||it.link) ? '<div class="reg">' + (it.qr ? '<img src="' + esc(it.qr) + '" alt="">' : "") + '<div><div class="lbl">Register free</div>' + (it.link ? '<div class="url">' + esc(it.link) + '</div>' : "") + '</div></div>' : "") + '</div>' +
+        ((it.qr||it.link) ? '<div class="reg">' + (it.qr ? '<img src="' + esc(it.qr) + '" alt="">' : "") + '<div><div class="lbl">' + esc(it.label || "Register free") + '</div>' + (it.link ? '<div class="url">' + esc(it.link) + '</div>' : "") + '</div></div>' : "") + '</div>' +
         (it.image ? '<img class="pic" src="' + esc(it.image) + '" alt="">' : "") + '</div>' +
         '<div class="foot"><span>pastorolumideoni.com</span><span>YouTube · Facebook · Instagram</span></div>' +
         (items.length > 1 ? '<div class="bar"><b></b></div>' : "") + '</div>' + tick;
@@ -118,12 +141,37 @@
     requestAnimationFrame(function(){ requestAnimationFrame(function(){ var el = stage.querySelector(".slide"); if (el) el.classList.add("in"); }); });
   }
 
+  var paused = false;
   function next(){
     clearTimeout(timer);
     render();
     var n = list().length;
-    if (n > 1) timer = setTimeout(function(){ idx = (idx + 1) % n; next(); }, (board.seconds || 10) * 1000);
+    var pos = document.getElementById("pos"); if (pos) pos.textContent = n ? (Math.min(idx, n-1) + 1) + " / " + n : "";
+    var bar = stage.querySelector(".bar"); if (bar) bar.style.visibility = paused ? "hidden" : "";
+    if (n > 1 && !paused) timer = setTimeout(function(){ idx = (idx + 1) % n; next(); }, (board.seconds || 10) * 1000);
   }
+
+  // ---- manual control in Chrome (keyboard, clicker, mouse) ----
+  function go(d){ var n = list().length; if (!n) return; idx = (idx + d + n) % n; next(); }
+  function act(k){
+    if (!board) return;
+    if (k === "next") go(1);
+    else if (k === "prev") go(-1);
+    else if (k === "pause"){ paused = !paused; document.getElementById("pp").textContent = paused ? "Play" : "Pause"; next(); }
+    else if (k === "blank") document.body.classList.toggle("blank");
+    else if (k === "fs"){ if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(function(){}); }
+  }
+  addEventListener("keydown", function(e){
+    var m = {ArrowRight:"next",ArrowDown:"next",PageDown:"next"," ":"next",Enter:"next",ArrowLeft:"prev",ArrowUp:"prev",PageUp:"prev",p:"pause",P:"pause",b:"blank",B:"blank",".":"blank",f:"fs",F:"fs"}[e.key];
+    if (m){ e.preventDefault(); act(m); }
+  });
+  var ctl = document.getElementById("ctl"), hideT = null;
+  ctl.addEventListener("click", function(e){ var b = e.target.closest("button"); if (b){ e.stopPropagation(); act(b.dataset.k); } });
+  addEventListener("click", function(e){ if (document.body.classList.contains("blank")) act("blank"); else go(1); });
+  addEventListener("mousemove", function(){
+    ctl.classList.add("show"); document.body.classList.remove("hidecursor");
+    clearTimeout(hideT); hideT = setTimeout(function(){ ctl.classList.remove("show"); document.body.classList.add("hidecursor"); }, 2500);
+  });
 
   function load(){
     fetch("/studio/api/board", {cache:"no-store"}).then(function(r){ if(!r.ok) throw 0; return r.json(); })
