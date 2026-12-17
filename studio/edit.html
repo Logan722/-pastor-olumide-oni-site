@@ -156,6 +156,8 @@
         '<label>Date / time line</label><input data-f="when" maxlength="120" placeholder="e.g. Sunday Dec 20 · 6 PM CT" value="' + esc(it.when) + '">' +
         '<label>Details</label><textarea data-f="body" maxlength="600">' + esc(it.body) + '</textarea>' +
         '<label>Stop showing after (optional)</label><input data-f="until" type="date" value="' + esc(it.until) + '">' +
+        '<label>Registration link shown on screen (optional)</label><input data-f="link" placeholder="e.g. mfmmegaregion2usa.org/january" value="' + esc(it.link) + '">' +
+        '<label>QR code picture link (optional)</label><input data-f="qr" placeholder="/studio/qr-january.png" value="' + esc(it.qr) + '">' +
         '<label>Picture link (optional)</label><input data-f="image" placeholder="https://…jpg" value="' + esc(it.image) + '">';
       d.querySelectorAll("[data-f]").forEach(function(el){ el.oninput = function(){ it[el.dataset.f] = el.value; changed(); }; });
       d.querySelectorAll("[data-a]").forEach(function(b){ b.onclick = function(){

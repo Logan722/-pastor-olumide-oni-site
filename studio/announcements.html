@@ -38,6 +38,15 @@
   .slide .when{display:inline-block;margin-top:34px;font-size:44px;font-weight:800;padding:12px 28px;border-radius:14px}
   .slide p{margin:34px 0 0;font-size:42px;line-height:1.35;font-weight:500;max-width:1250px;text-wrap:pretty}
   .slide .pic{flex:none;width:auto;height:auto;max-width:760px;max-height:690px;border-radius:24px;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+  .reg{display:flex;align-items:center;gap:30px;margin-top:34px}
+  .reg img{width:230px;height:230px;border-radius:16px;background:#fff;padding:10px}
+  .reg .lbl{font-size:30px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.85}
+  .reg .url{font-size:46px;font-weight:800;margin-top:6px}
+  .t-blue .reg .url{color:#FFC93C}.t-gold .reg .url{color:#f6e27a}
+  .has-reg h1{font-size:88px}.t-gold .has-reg h1{font-size:78px}
+  .has-reg .when{margin-top:24px;font-size:38px}
+  .has-reg p{margin-top:22px;font-size:34px}
+  .has-reg .reg{margin-top:26px}.has-reg .reg img{width:210px;height:210px}
   .full .foot{display:flex;justify-content:space-between;font-size:28px;font-weight:600;opacity:.85}
   .bar{height:8px;border-radius:4px;margin-top:22px;overflow:hidden}
   .bar b{display:block;height:100%;width:0}
@@ -98,7 +107,8 @@
       var dots = items.length > 1 ? '<div class="dots">' + items.map(function(_,i){return '<i class="' + (i===idx?"on":"") + '"></i>'}).join("") + '</div>' : "";
       stage.innerHTML = '<div class="full' + (tick?" has-ticker":"") + '">' +
         '<div class="top"><img src="/img/pastor-portrait.jpg" alt=""><div><div class="kicker">' + esc(board.heading) + '</div><div class="name">Pastor Olumide Oni</div></div>' + dots + '</div>' +
-        '<div class="slide"><div class="txt"><h1>' + esc(it.title) + '</h1>' + (it.when ? '<div class="when">' + esc(it.when) + '</div>' : "") + (it.body ? '<p>' + esc(it.body) + '</p>' : "") + '</div>' +
+        '<div class="slide"><div class="txt' + ((it.qr||it.link) ? " has-reg" : "") + '"><h1>' + esc(it.title) + '</h1>' + (it.when ? '<div class="when">' + esc(it.when) + '</div>' : "") + (it.body ? '<p>' + esc(it.body) + '</p>' : "") +
+        ((it.qr||it.link) ? '<div class="reg">' + (it.qr ? '<img src="' + esc(it.qr) + '" alt="">' : "") + '<div><div class="lbl">Register free</div>' + (it.link ? '<div class="url">' + esc(it.link) + '</div>' : "") + '</div></div>' : "") + '</div>' +
         (it.image ? '<img class="pic" src="' + esc(it.image) + '" alt="">' : "") + '</div>' +
         '<div class="foot"><span>pastorolumideoni.com</span><span>YouTube · Facebook · Instagram</span></div>' +
         (items.length > 1 ? '<div class="bar"><b></b></div>' : "") + '</div>' + tick;
