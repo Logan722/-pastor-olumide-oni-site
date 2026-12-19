@@ -119,3 +119,10 @@
   from = "/img/covers/when-your-peace-is-under-attack.png"
   to = "/img/covers/when-your-peace-is-under-attack.jpg"
   status = 301
+
+# Live-stream studio pages (announcements screen for OBS, intro video link, editor).
+# Not linked anywhere on the site and kept out of search engines.
+[[headers]]
+  for = "/studio/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
