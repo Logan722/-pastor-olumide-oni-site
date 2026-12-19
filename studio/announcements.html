@@ -38,15 +38,15 @@
   .full .dots i.on{opacity:1}
   .slide{flex:1;min-height:0;display:flex;align-items:center;gap:80px;opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease}
   .slide.in{opacity:1;transform:none}
-  .slide .txt{flex:1}
+  .slide .txt{flex:1;min-width:0}
   .slide h1{margin:0;font-size:124px;line-height:1;text-transform:uppercase;text-wrap:balance}
   .slide .when{display:inline-block;margin-top:34px;font-size:44px;font-weight:800;padding:12px 28px;border-radius:14px}
   .slide p{margin:34px 0 0;font-size:42px;line-height:1.35;font-weight:500;max-width:1250px;text-wrap:pretty}
-  .slide .pic{flex:none;width:auto;height:auto;max-width:760px;max-height:690px;border-radius:24px;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+  .slide .pic{flex:none;width:auto;height:auto;max-width:min(760px,44%);max-height:690px;border-radius:24px;box-shadow:0 30px 80px rgba(0,0,0,.35)}
   .reg{display:flex;align-items:center;gap:30px;margin-top:34px}
   .reg img{width:230px;height:230px;border-radius:16px;background:#fff;padding:10px}
   .reg .lbl{font-size:30px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.85}
-  .reg .url{font-size:46px;font-weight:800;margin-top:6px}
+  .reg .url{font-size:46px;font-weight:800;margin-top:6px;overflow-wrap:anywhere}
   .t-blue .reg .url{color:#FFC93C}.t-gold .reg .url{color:#f6e27a}
   .has-reg h1{font-size:88px}.t-gold .has-reg h1{font-size:78px}
   .has-reg .when{margin-top:24px;font-size:38px}
