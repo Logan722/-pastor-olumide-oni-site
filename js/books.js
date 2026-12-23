@@ -1,6 +1,8 @@
 /* Book list: one entry per free book, oldest first (the last entry is the newest).
    Add a new book at the END (plus its page in /books and cover in /img/covers).
-   themes: one or more of the topic filters on the books page. chapters: chapter titles, used by search. */
+   themes: one or more of the topic filters on the books page. chapters: chapter titles, used by search.
+   release: optional "YYYY-MM-DD" (a Sunday). The book stays hidden until midnight Central time on that day,
+   so several weekly books can be queued in one update. */
 window.BOOK_THEMES = ["Prayer & Spiritual Warfare", "Breakthrough & Elevation", "Destiny & Purpose", "Peace in Hard Times", "Restoration & Joy", "Faith & Devotion"];
 window.BOOKS = [
  {
@@ -329,5 +331,123 @@ window.BOOKS = [
    "God's Intervention In Organized Battles",
    "How To Deal With Organized Battles"
   ]
+ },
+ {
+  "slug": "arresting-the-evil-signs",
+  "title": "Arresting The Evil Signs",
+  "category": "Spiritual Warfare & Discernment",
+  "desc": "Evil signs announce evils to come. Learn to discern them by the Spirit of God and arrest them before they manifest, through grace, anointing, faith and prayer.",
+  "cover": "img/covers/arresting-the-evil-signs.jpg",
+  "release": "2026-12-20",
+  "themes": [
+   "Prayer & Spiritual Warfare"
+  ],
+  "chapters": [
+   "The Sign Of Death",
+   "Don't Take Chances",
+   "Beware Of Betrayers",
+   "The Dream Sign",
+   "Cases That Require Higher Anointing"
+  ]
+ },
+ {
+  "slug": "your-opposition-and-your-opportunity",
+  "title": "Your Opposition And Your Opportunity",
+  "category": "Breakthrough & Victory",
+  "desc": "Every opportunity comes with opposition. How the Holy Spirit pushes you past internal and external oppositions into the door God has opened.",
+  "cover": "img/covers/your-opposition-and-your-opportunity.jpg",
+  "release": "2026-12-27",
+  "themes": [
+   "Breakthrough & Elevation",
+   "Destiny & Purpose"
+  ],
+  "chapters": [
+   "You Need A 'Dangerous' Push",
+   "To Every Opportunity, There Is Opposition",
+   "The Holy Spirit And Your Victory",
+   "Dealing With Your Internal Oppositions",
+   "Dealing With External Oppositions"
+  ]
+ },
+ {
+  "slug": "never-stop-praying",
+  "title": "Never Stop Praying",
+  "category": "Prayer & Spiritual Growth",
+  "desc": "Great destinies attract great attacks, and prayer is how they survive. What happens when we stop praying, why people stop, and why you never should.",
+  "cover": "img/covers/never-stop-praying.jpg",
+  "release": "2027-01-03",
+  "themes": [
+   "Prayer & Spiritual Warfare",
+   "Faith & Devotion"
+  ],
+  "chapters": [
+   "To Every Great Destiny, There Is Great Satanic Attack",
+   "When You Stop Praying",
+   "The Possibilities Of Prayer",
+   "12 Reasons Behind Prayerlessness",
+   "When God Does Not Answer Your Prayer"
+  ]
+ },
+ {
+  "slug": "hard-difficult-but-not-impossible",
+  "title": "Hard, Difficult But Not Impossible",
+  "category": "Faith & Miracles",
+  "desc": "Life brings hard and difficult seasons, but nothing is impossible with God. True stories of impossible situations turned around, and how to survive hard times.",
+  "cover": "img/covers/hard-difficult-but-not-impossible.jpg",
+  "release": "2027-01-10",
+  "themes": [
+   "Peace in Hard Times",
+   "Faith & Devotion"
+  ],
+  "chapters": [
+   "Divorce Without Notice",
+   "The Impossible Is Possible",
+   "Promotion Resisted But Granted",
+   "What Wrong Prayers Can Do",
+   "How To Survive Hard and Difficult Times"
+  ]
+ },
+ {
+  "slug": "deliverance-from-deep-affliction",
+  "title": "Deliverance From Deep Affliction",
+  "category": "Deliverance & Restoration",
+  "desc": "Some afflictions run deep. How to recognize the signs and mission of deep affliction, and the deliverance God has provided through the blood of Jesus.",
+  "cover": "img/covers/deliverance-from-deep-affliction.jpg",
+  "release": "2027-01-17",
+  "themes": [
+   "Prayer & Spiritual Warfare",
+   "Restoration & Joy"
+  ],
+  "chapters": [
+   "Parents-In-Law Afflicted Their Children For 9 Years",
+   "When Parents Unite To Afflict Their Children",
+   "The Mission Of Deep Afflictions",
+   "Signs Of Deep Afflictions",
+   "How To Deal With Deep Afflictions"
+  ]
+ },
+ {
+  "slug": "except-the-lord-builds-the-house",
+  "title": "Except The Lord Builds The House",
+  "category": "Vision & Kingdom Building",
+  "desc": "Why build for God? Five church building projects, from Mowe to Kubwa, show how buildings serve evangelism, education, worship and vision for generations.",
+  "cover": "img/covers/except-the-lord-builds-the-house.jpg",
+  "release": "2027-01-24",
+  "themes": [
+   "Destiny & Purpose",
+   "Faith & Devotion"
+  ],
+  "chapters": [
+   "Building As A Means Of Evangelization: MFM South West 9, Mowe Ultra-modern Auditorium In Focus",
+   "Building As A Means Of Revenue Generation: MFM Prayer City Chalet, Glory House In Focus",
+   "Building As A Means Of Providing Education: MFM Lagos Region 1 And Arapagi Blocks Of Schools In Focus",
+   "Building A Permanent Place Of Worship: MFM Lagos Island 4-Storey Building In Focus",
+   "Building As A Means Of Vision Continuation: MFM Kubwa Regional Headquarters' Splendid Auditorium In Focus"
+  ]
  }
 ];
+
+/* Weekly releases: hide queued books until their release day (midnight US Central = 06:00 UTC). */
+window.BOOKS = window.BOOKS.filter(function (b) {
+  return !b.release || new Date(b.release + 'T06:00:00Z').getTime() <= Date.now();
+});
