@@ -1,0 +1,8 @@
+{
+  "name": "pastor-olumide-oni-site",
+  "private": true,
+  "description": "Static site. This file only exists so Netlify installs the one library the studio functions use (Netlify Blobs).",
+  "dependencies": {
+    "@netlify/blobs": "^8.2.0"
+  }
+}

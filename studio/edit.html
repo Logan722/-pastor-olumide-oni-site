@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio editor · Pastor Olumide Oni</title>
+<link rel="icon" href="/favicon.ico">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;min-width:0}
+  body{margin:0;background:#F4F6FC;color:#0F1B3D;font:15px/1.5 'Plus Jakarta Sans',system-ui,sans-serif}
+  header{background:#0F1B3D;color:#fff;padding:14px clamp(16px,3vw,32px);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  header h1{font:400 26px Anton,Impact,sans-serif;text-transform:uppercase;margin:0;letter-spacing:.02em}
+  header nav{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+  header a{color:#FFC93C;font-weight:700;text-decoration:none;font-size:14px;padding:6px 10px;border-radius:8px;background:rgba(255,255,255,.08)}
+  main{max-width:1280px;margin:0 auto;padding:20px clamp(16px,3vw,32px) 120px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+  @media(max-width:980px){main{grid-template-columns:1fr}}
+  .panel{background:#fff;border:1px solid #E3E8F5;border-radius:16px;padding:18px;margin-bottom:18px}
+  .panel h2{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#1E4FD8;margin:0 0 12px}
+  label{display:block;font-weight:700;font-size:13px;margin:10px 0 4px}
+  input,textarea,select{width:100%;font:inherit;padding:10px 12px;border:1px solid #cfd7ee;border-radius:10px;background:#fff;color:inherit}
+  textarea{min-height:76px;resize:vertical}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .item{border:1px solid #E3E8F5;border-radius:12px;padding:12px 14px;margin-bottom:12px;background:#fbfcff}
+  .item.off{opacity:.55}
+  .item .bar{display:flex;align-items:center;gap:6px}
+  .item .bar strong{flex:1;font-size:13px;color:#5B6684}
+  .icon{border:0;background:#eef2fc;border-radius:8px;min-width:34px;height:34px;cursor:pointer;font:700 14px inherit;font-family:inherit;color:#0F1B3D}
+  .icon:hover{background:#dfe6fb}
+  .btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;border-radius:12px;font:700 15px inherit;font-family:inherit;border:0;cursor:pointer}
+  .sun{background:#FFC93C;color:#0F1B3D}.blue{background:#1E4FD8;color:#fff}.ghost{background:#eef2fc;color:#0F1B3D}
+  .preview{position:sticky;top:16px}
+  .screen{position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:repeating-conic-gradient(#d9deea 0 25%,#eef1f7 0 50%) 0 0/20px 20px}
+  .screen iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .tabs{display:flex;gap:8px;margin-bottom:10px}
+  .tabs button{flex:1}
+  .tabs .on{background:#0F1B3D;color:#fff}
+  .save{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #E3E8F5;padding:12px clamp(16px,3vw,32px);display:flex;align-items:center;gap:14px;z-index:5}
+  #status{font-weight:600;color:#5B6684}
+  #status.ok{color:#127a3e}#status.err{color:#c0262d}
+  .hint{font-size:13px;color:#5B6684;margin:6px 0 0}
+  code{background:#eef2fc;padding:2px 6px;border-radius:6px;font-size:13px;word-break:break-all}
+  #gate{max-width:420px;margin:12vh auto;padding:0 16px}
+  #gate .panel{padding:26px}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <h1>Studio editor</h1>
+  <nav>
+    <a href="/studio/announcements" target="_blank">Announcements screen</a>
+    <a href="/studio/intro" target="_blank">Intro video page</a>
+  </nav>
+</header>
+
+<section id="gate">
+  <div class="panel">
+    <h2>Sign in</h2>
+    <p style="margin:0 0 8px">Enter the studio passcode. This browser will remember it.</p>
+    <form id="gateForm"><input id="key" type="password" autocomplete="current-password" placeholder="Passcode" required>
+    <p id="gateMsg" class="hint"></p>
+    <button class="btn blue" style="margin-top:10px;width:100%">Open editor</button></form>
+  </div>
+</section>
+
+<main id="app" hidden>
+  <div>
+    <div class="panel">
+      <h2>Announcement screen</h2>
+      <div class="grid2">
+        <div><label for="heading">Heading</label><input id="heading" maxlength="60"></div>
+        <div><label for="theme">Look</label><select id="theme"><option value="blue">Royal blue (website)</option><option value="gold">Black and gold (live)</option></select></div>
+      </div>
+      <label for="seconds">Seconds on each announcement</label><input id="seconds" type="number" min="4" max="60">
+      <label for="ticker">Scrolling line at the bottom (optional)</label><input id="ticker" maxlength="600" placeholder="e.g. Send your prayer requests to …">
+    </div>
+
+    <div class="panel">
+      <h2>Announcements</h2>
+      <div id="items"></div>
+      <button class="btn ghost" id="add" type="button">+ Add announcement</button>
+    </div>
+
+    <div class="panel">
+      <h2>Intro video</h2>
+      <label for="introTitle">Title shown on the intro page</label><input id="introTitle" maxlength="120">
+      <label for="introUrl">Video file link</label><input id="introUrl" placeholder="https://… .mp4">
+      <p class="hint">Paste a direct link to an .mp4 (for example a Dropbox link ending in <code>?dl=1</code>). Leave it as <code>/studio/intro-video.mp4</code> to use the copy stored on the website. The shared links below never change:</p>
+      <p class="hint"><code>pastorolumideoni.com/studio/intro</code> (watch / download)<br><code>pastorolumideoni.com/studio/intro.mp4</code> (OBS Media Source)</p>
+    </div>
+  </div>
+
+  <div class="preview">
+    <div class="panel">
+      <h2>Preview (not saved yet)</h2>
+      <div class="screen"><iframe id="frame" title="Preview"></iframe></div>
+      <p class="hint">OBS Browser Source, 1920 × 1080:<br><code>pastorolumideoni.com/studio/announcements</code></p>
+    </div>
+  </div>
+</main>
+
+<div class="save" id="saveBar" hidden>
+  <button class="btn sun" id="save" type="button">Save and go live</button>
+  <span id="status"></span>
+</div>
+
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var KEY_STORE = "studioKey", key = localStorage.getItem(KEY_STORE) || "";
+  var board = null, mode = "full", dirty = false;
+
+  function api(body){
+    return fetch("/studio/api/board", {method:"POST", headers:{"Content-Type":"application/json","X-Studio-Key":key}, body:JSON.stringify(body)})
+      .then(function(r){ return r.json().then(function(j){ if (!r.ok) throw new Error(j.error || "Error " + r.status); return j; }); });
+  }
+
+  function signIn(k){
+    key = k;
+    return api({check:true}).then(function(){ localStorage.setItem(KEY_STORE, key); start(); });
+  }
+  $("gateForm").onsubmit = function(e){
+    e.preventDefault(); $("gateMsg").textContent = "Checking…";
+    signIn($("key").value.trim()).catch(function(err){ $("gateMsg").textContent = err.message; });
+  };
+  if (key) signIn(key).catch(function(){ localStorage.removeItem(KEY_STORE); });
+
+  function start(){
+    $("gate").hidden = true; $("app").hidden = false; $("saveBar").hidden = false;
+    fetch("/studio/api/board", {cache:"no-store"}).then(function(r){ return r.json(); }).then(function(b){
+      board = b; fill(); setFrame();
+      if (b.updated) status("Last saved " + new Date(b.updated).toLocaleString());
+    });
+  }
+
+  function fill(){
+    $("heading").value = board.heading || ""; $("theme").value = board.theme || "blue";
+    $("seconds").value = board.seconds || 10; $("ticker").value = board.ticker || "";
+    $("introTitle").value = (board.intro && board.intro.title) || ""; $("introUrl").value = (board.intro && board.intro.url) || "";
+    drawItems();
+  }
+
+  function esc(s){ return String(s||"").replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]}); }
+
+  function drawItems(){
+    var box = $("items"); box.innerHTML = "";
+    (board.items || []).forEach(function(it, i){
+      var d = document.createElement("div"); d.className = "item" + (it.show === false ? " off" : "");
+      d.innerHTML = '<div class="bar"><strong>#' + (i+1) + (it.show === false ? " · hidden" : "") + '</strong>' +
+        '<button class="icon" data-a="up" title="Move up" type="button">↑</button><button class="icon" data-a="down" title="Move down" type="button">↓</button>' +
+        '<button class="icon" data-a="show" title="Show or hide" type="button">' + (it.show === false ? "Show" : "Hide") + '</button>' +
+        '<button class="icon" data-a="del" title="Delete" type="button">✕</button></div>' +
+        '<label>Title</label><input data-f="title" maxlength="120" value="' + esc(it.title) + '">' +
+        '<label>Date / time line</label><input data-f="when" maxlength="120" placeholder="e.g. Sunday Dec 20 · 6 PM CT" value="' + esc(it.when) + '">' +
+        '<label>Details</label><textarea data-f="body" maxlength="600">' + esc(it.body) + '</textarea>' +
+        '<label>Stop showing after (optional)</label><input data-f="until" type="date" value="' + esc(it.until) + '">' +
+        '<label>Words above the link (optional, default "Register free")</label><input data-f="label" maxlength="40" value="' + esc(it.label) + '">' +
+        '<label>Registration link shown on screen (optional)</label><input data-f="link" placeholder="e.g. mfmmegaregion2usa.org/january" value="' + esc(it.link) + '">' +
+        '<label>QR code picture link (optional)</label><input data-f="qr" placeholder="/studio/qr-january.png" value="' + esc(it.qr) + '">' +
+        '<label>Picture link (optional)</label><input data-f="image" placeholder="https://…jpg" value="' + esc(it.image) + '">';
+      d.querySelectorAll("[data-f]").forEach(function(el){ el.oninput = function(){ it[el.dataset.f] = el.value; changed(); }; });
+      d.querySelectorAll("[data-a]").forEach(function(b){ b.onclick = function(){
+        var a = b.dataset.a, list = board.items;
+        if (a === "up" && i > 0){ list.splice(i-1, 0, list.splice(i,1)[0]); }
+        if (a === "down" && i < list.length-1){ list.splice(i+1, 0, list.splice(i,1)[0]); }
+        if (a === "show"){ it.show = it.show === false; }
+        if (a === "del"){ if (!confirm("Delete this announcement?")) return; list.splice(i,1); }
+        drawItems(); changed();
+      }; });
+      box.appendChild(d);
+    });
+  }
+
+  $("add").onclick = function(){ board.items = board.items || []; board.items.push({title:"",when:"",body:"",image:"",until:"",show:true}); drawItems(); changed(); var f = $("items").lastChild.querySelector("input"); if (f) f.focus(); };
+  ["heading","theme","seconds","ticker","introTitle","introUrl"].forEach(function(id){ $(id).addEventListener("input", function(){ read(); changed(); }); });
+
+  function read(){
+    board.heading = $("heading").value; board.theme = $("theme").value; board.seconds = parseInt($("seconds").value,10) || 10; board.ticker = $("ticker").value;
+    board.intro = {title:$("introTitle").value, url:$("introUrl").value};
+  }
+
+  function setFrame(){ var f = $("frame"); f.onload = send; f.src = "/studio/announcements?preview=1"; }
+  function send(){ $("frame").contentWindow.postMessage({board:board}, location.origin); }
+
+  function changed(){ dirty = true; status("Unsaved changes"); send(); }
+  function status(t, c){ var s = $("status"); s.textContent = t; s.className = c || ""; }
+  addEventListener("beforeunload", function(e){ if (dirty){ e.preventDefault(); e.returnValue = ""; } });
+
+  $("save").onclick = function(){
+    read(); status("Saving…");
+    api(board).then(function(j){ board = j.board; dirty = false; fill(); send(); status("Saved. OBS shows it within about a minute.", "ok"); })
+      .catch(function(err){ status(err.message, "err"); if (/passcode/i.test(err.message)){ localStorage.removeItem(KEY_STORE); } });
+  };
+})();
+</script>
+</body>
+</html>
